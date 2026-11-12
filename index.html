@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block Builder Pro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="underwater"></div>
+    <div id="crosshair"></div>
+    <div id="debug" class="hidden"></div>
+    <div id="modeflag"></div>
+    <div id="blockname"></div>
+    <div id="hotbar"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="loading" class="screen hidden">
+    <div class="panel narrow">
+      <h2>Generating world…</h2>
+      <div class="bar"><div id="loadbar"></div></div>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="panel">
+      <h1 class="logo">Block Builder Pro</h1>
+      <p class="sub">Dig, build and explore an endless block world.</p>
+
+      <h2>Your worlds</h2>
+      <div id="worldList"></div>
+
+      <h2>New world</h2>
+      <div class="row">
+        <input id="newName" placeholder="World name" maxlength="32">
+        <input id="newSeed" placeholder="Seed (optional)" maxlength="32">
+        <button id="btnCreate" class="primary">Create</button>
+      </div>
+      <div class="row">
+        <button id="btnImport">Import world file…</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+
+      <details class="help">
+        <summary>Controls</summary>
+        <div class="controls"></div>
+      </details>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="panel narrow">
+      <h2 id="pauseTitle">Paused</h2>
+      <button id="btnResume" class="primary">Resume</button>
+      <button id="btnSave">Save world</button>
+      <button id="btnExport">Export world file</button>
+      <button id="btnQuit">Save &amp; quit to title</button>
+      <div class="settings">
+        <label>Render distance <span id="rdVal"></span>
+          <input type="range" id="setRender" min="2" max="12" step="1"></label>
+        <label>Mouse sensitivity <span id="sensVal"></span>
+          <input type="range" id="setSens" min="0.2" max="3" step="0.1"></label>
+        <label>Field of view <span id="fovVal"></span>
+          <input type="range" id="setFov" min="50" max="110" step="1"></label>
+      </div>
+      <details class="help">
+        <summary>Controls</summary>
+        <div class="controls"></div>
+      </details>
+    </div>
+  </div>
+
+  <div id="inventory" class="screen hidden">
+    <div class="panel">
+      <h2>Blocks</h2>
+      <p class="hint">Click a block to put it in the highlighted hotbar slot. Click a slot below to choose which one. Press <b>E</b> to close.</p>
+      <div id="invGrid"></div>
+      <div id="invName">&nbsp;</div>
+      <div id="invHotbar"></div>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/noise.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/worldgen.js"></script>
+  <script src="js/mesher.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
