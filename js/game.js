@@ -22,6 +22,7 @@ uniform vec3 fogColor;
 uniform float fogNear;
 uniform float fogFar;
 uniform float alphaCut;
+uniform float nightGlow;
 varying vec2 vUv;
 varying vec3 vLight;
 varying float vDist;
@@ -29,12 +30,16 @@ void main() {
   vec4 tex = texture2D(map, vUv);
   if (tex.a < alphaCut) discard;
   vec3 lc;
-  if (vLight.z > 1.5) {
+  // Candy that glows after dark has 4 added to its block light
+  float blockLight = vLight.z, glow = 0.0;
+  if (blockLight > 3.5) { blockLight -= 4.0; glow = nightGlow; }
+  if (blockLight > 1.5) {
     lc = vec3(1.0); // emissive block
   } else {
     float sky = vLight.y * daylight;
-    vec3 blk = vLight.z * vec3(1.0, 0.86, 0.62);
+    vec3 blk = blockLight * vec3(1.0, 0.86, 0.62);
     lc = (max(vec3(sky), blk) + 0.035) * vLight.x;
+    lc = max(lc, vec3(glow));
   }
   vec3 col = tex.rgb * lc;
   float f = smoothstep(fogNear, fogFar, vDist);
@@ -71,6 +76,8 @@ const CONTROLS_HTML = `
 <tr><td>On ice</td><td>Skate! You keep gliding after you let go. Hold Shift to go faster, steer early, and press the opposite way to brake</td></tr>
 <tr><td>G (on ice)</td><td>Trick! Hold W, S, A or D for different ones, or jump first for flips, rolls and twists. Mix tricks to build a combo</td></tr>
 <tr><td>R at a taxi</td><td>Get in and ride anywhere (right-clicking the taxi works too)</td></tr>
+<tr><td>R at a gold ring</td><td>Start a Journey activity: the sled run, Pepper's heist or the tunnel dash. Press R again to stop</td></tr>
+<tr><td>On the sled</td><td>A / D or ← → steer, Space jumps, S brakes</td></tr>
 <tr><td>H</td><td>Show / hide the controls key</td></tr>
 <tr><td>F3</td><td>Debug info</td></tr>
 <tr><td>Esc</td><td>Pause / save</td></tr>
@@ -138,7 +145,7 @@ function zoomStep(dir) {
 // Place the camera for the current view mode and pose Buddy's model.
 function updateCamera(eye, dt) {
   const p = G.player, cam = G.camera;
-  const mode = G.camMode === 0 && Tricks.showing() ? 1 : G.camMode;
+  const mode = Adventure.riding() || (G.camMode === 0 && Tricks.showing()) ? 1 : G.camMode;
   const fovBase = G.settings.fov + (p.sprinting ? 8 : 0);
   const targetFov = mode === 0 ? fovBase / G.zoom : fovBase;
   if (Math.abs(cam.fov - targetFov) > 0.05) { cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 10); cam.updateProjectionMatrix(); }
@@ -162,8 +169,9 @@ function updateCamera(eye, dt) {
   $('#crosshair').style.visibility = (mode === 2 || (G.freeCursor && !locked)) ? 'hidden' : 'visible';
 
   const b = G.buddy;
-  b.root.visible = mode !== 0 && !p.skating;
-  G.skater.pivot.visible = mode !== 0 && p.skating; // the skater takes over on the ice
+  const rider = p.skating || !!p.drive; // the skater takes over on the ice and on the sled
+  b.root.visible = mode !== 0 && !rider;
+  G.skater.pivot.visible = mode !== 0 && rider;
   if (mode !== 0) {
     b.root.position.set(p.pos.x, p.pos.y, p.pos.z);
     b.root.rotation.y = p.yaw + Math.PI;
@@ -174,6 +182,12 @@ function updateCamera(eye, dt) {
     const P = b.parts;
     P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8;
     Tricks.pose(G.skater, sw);
+    if (p.drive) { // sitting on the sled
+      G.skater.pivot.position.y = p.pos.y + SKATER_MID - 0.3;
+      G.skater.parts.legL.rotation.x = G.skater.parts.legR.rotation.x = -1.45;
+      G.skater.parts.armL.rotation.set(-0.8, 0, -0.2);
+      G.skater.parts.armR.rotation.set(-0.8, 0, 0.2);
+    }
   }
 }
 
@@ -348,7 +362,7 @@ function init() {
 
   G.U = {
     map: { value: tex }, daylight: { value: 1 }, fogColor: { value: new THREE.Color() },
-    fogNear: { value: 60 }, fogFar: { value: 92 },
+    fogNear: { value: 60 }, fogFar: { value: 92 }, nightGlow: { value: 0 },
   };
   G.mats = {
     solid: new THREE.ShaderMaterial({
@@ -477,6 +491,7 @@ function enterRealm(id, pstate) {
   }
   G.props.build(inst, G.collected);
   G.npcs.build(inst);
+  Adventure.enter(id);
   G.snow.ready = false;
   hideDialog();
   if (G.talkNpc) Talk.close();
@@ -551,6 +566,7 @@ function saveWorld(silent) {
 function quitToTitle() {
   saveWorld(true);
   if (document.pointerLockElement) document.exitPointerLock();
+  Adventure.clear();
   G.world.dispose();
   G.world = null;
   G.props.clear();
@@ -730,7 +746,7 @@ function renderCollection() {
       card.className = 'coll' + (has ? ' got' : '');
       const em = document.createElement('div'); em.className = 'cemoji'; em.textContent = has ? c.emoji : '❔';
       const nm = document.createElement('div'); nm.className = 'cname'; nm.textContent = has ? c.name : '???';
-      const ds = document.createElement('div'); ds.className = 'cdesc'; ds.textContent = has ? c.desc : 'Still hidden somewhere in this realm.';
+      const ds = document.createElement('div'); ds.className = 'cdesc'; ds.textContent = has ? c.desc : c.night ? 'Only appears after dark.' : 'Still hidden somewhere in this realm.';
       card.append(em, nm, ds);
       grid.appendChild(card);
     }
@@ -1020,7 +1036,8 @@ function bindInput() {
     else if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomStep(-1);
     else if (e.code === 'KeyF' && !e.repeat) toggleFlying();
     else if (e.code === 'KeyR' && !e.repeat) {
-      if (G.nearNpc) Talk.open(G.nearNpc);
+      if (Adventure.use()) { /* started or stopped an activity */ }
+      else if (G.nearNpc) Talk.open(G.nearNpc);
       else if (G.nearUse) useBlock(G.nearUse);
       else toast('Walk up close to someone (or a taxi, bed, stove or mail cart), then press R', 1800);
     }
@@ -1041,6 +1058,7 @@ function bindInput() {
   });
   document.addEventListener('keyup', (e) => { G.keys[e.code] = false; });
   function toggleFlying() {
+    if (Adventure.busy()) return; // no flying during an activity
     G.player.flying = !G.player.flying;
     G.player.vel.y = 0;
     toast(G.player.flying ? 'Flying on (double-tap Space to stop)' : 'Flying off', 1200);
@@ -1437,6 +1455,7 @@ function frame(now) {
           sprint: !!(k.ShiftLeft || k.ShiftRight),
         }, w);
         if (wasFlying && !p.flying) toast('Landed — flying off', 1000);
+        Adventure.update(dt);
         Tricks.update(dt);
         interact(dt);
         updateEnergy(dt);
@@ -1474,6 +1493,7 @@ function frame(now) {
     const U = G.U;
     const day = G.sky.daylight;
     U.daylight.value = day;
+    U.nightGlow.value = Adventure.night * 0.85;
     G.hemi.intensity = 0.3 + 0.55 * day;
     G.sun.intensity = 0.08 + 0.45 * day;
     const underwater = LIQUID[W2.getBlock(Math.floor(eye.x), Math.floor(eye.y), Math.floor(eye.z))];

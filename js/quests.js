@@ -28,6 +28,18 @@ const QUESTS = [
     progress: s => s.tricks, food: [['candy_cane', 3]] },
   { id: 'combo', icon: '🌟', name: 'Center Ice Star', desc: 'Score 800 points in one trick combo.', goal: 800,
     progress: s => s.bestCombo, blocks: [['star', 3], ['gold_block', 8]] },
+  { id: 'sled', icon: '🛷', name: 'Sugar Rush Hour', desc: 'Finish the sled run on the Journey.', goal: 1,
+    progress: s => s.sledRuns, food: [['cookie', 2]] },
+  { id: 'sledfast', icon: '⏱️', name: 'Downhill Dynamo', desc: 'Finish the sled run in 18 seconds or less.', goal: 1,
+    progress: s => (s.sledBest > 0 && s.sledBest <= 18 ? 1 : 0), blocks: [['candy_cane_block', 32]] },
+  { id: 'heist', icon: '🦝', name: 'Caught Sticky-Handed', desc: "Win Pepper's candy heist on Level 3.", goal: 1,
+    progress: s => s.heists, food: [['candy_cane', 3]] },
+  { id: 'hop', icon: '🍬', name: 'Wobble Walker', desc: 'Cross all the gumdrops without flying.', goal: 1,
+    progress: s => s.hops, blocks: [['gumdrop_red', 12], ['gumdrop_green', 12], ['gumdrop_purple', 12]] },
+  { id: 'dash', icon: '🪙', name: 'Fare Dodger', desc: 'Finish a tunnel dash with 8 or more coins.', goal: 8,
+    progress: s => s.dashBest, blocks: [['taxi_yellow', 16], ['taxi_checker', 4]] },
+  { id: 'flies', icon: '✨', name: 'Night Lights', desc: 'Catch 10 fireflies on the Journey at night.', goal: 10,
+    progress: s => s.fireflies, blocks: [['lamp', 12]] },
   { id: 'cook', icon: '🍝', name: 'Extra Everything', desc: 'Cook a meal with at least 4 toppings.', goal: 1,
     progress: s => s.cooked, food: [['syrup', 2]] },
   { id: 'mail', icon: '📬', name: 'Special Delivery', desc: 'Sort 10 letters in the mailroom.', goal: 10,
@@ -55,7 +67,10 @@ const Quests = {
     const list = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
     this.stats = {
       walked: num(s.walked), skated: num(s.skated), topSkate: num(s.topSkate), mined: num(s.mined), placed: num(s.placed),
-      slept: num(s.slept), cooked: num(s.cooked), tricks: num(s.tricks), bestCombo: num(s.bestCombo), talked: list(s.talked), visited: list(s.visited),
+      slept: num(s.slept), cooked: num(s.cooked), tricks: num(s.tricks), bestCombo: num(s.bestCombo),
+      sledRuns: num(s.sledRuns), sledBest: num(s.sledBest), heists: num(s.heists), pet: num(s.pet) ? 1 : 0,
+      hops: num(s.hops), dashRuns: num(s.dashRuns), dashBest: num(s.dashBest), fireflies: num(s.fireflies),
+      talked: list(s.talked), visited: list(s.visited),
     };
     this.done = new Set(list(q.done).filter(id => QUESTS.some(x => x.id === id)));
     this.tracked = QUESTS.some(x => x.id === q.tracked) ? q.tracked : null;
@@ -76,7 +91,7 @@ const Quests = {
   // Called every frame while playing
   update(dt) {
     const p = G.player, pos = p.pos, L = this.last;
-    if (L && p.onGround && !p.flying && !p.inWater) {
+    if (L && p.onGround && !p.flying && !p.inWater && !p.drive) {
       const d = Math.hypot(pos.x - L.x, pos.z - L.z);
       if (d < 3) { // a bigger jump than this is a portal or door, not movement
         this.stats[p.skating ? 'skated' : 'walked'] += d;

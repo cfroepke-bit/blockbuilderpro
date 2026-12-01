@@ -92,6 +92,9 @@ function buildJourney(gen) {
       if (Math.abs(z) < 5) continue;
       Build.gumdrop(bp, x, ground(x, z) + 1, z, 1 + Math.floor(rng() * 2), gumdrops[n % 5]);
     }
+    // Keep the sled run clear of bushes, but leave the next level's signpost (z = 4) standing
+    bp.fill(x0 + 3, g + 1, -4, x0 + 25, g + 4, 4, 0);
+    bp.fill(x0 + 26, g + 1, -4, x0 + 27, g + 4, 3, 0);
     const lx = x0 + 15, lz = i % 2 ? -12 : 12;
     Build.lollipop(bp, lx, ground(lx, lz) + 1, lz, 4, 'x');
   }
@@ -100,12 +103,13 @@ function buildJourney(gen) {
   for (let y = 43; y <= 45; y++) bp.set(222, y, -5, B.candy_cane_block);
   const stones = [];
   for (let k = 0; k < 14; k++) {
-    const gx = 230 + k * 5, gz = Math.round(Math.sin(k * 0.8) * 5);
+    const gx = gumX(k), gz = gumZ(k);
     const col = gumdrops[k % 5];
+    stones.push([gx, gz]);
+    if (GUM_KIND[k]) continue; // a wobbly gumdrop floats here instead (see adventure.js)
     for (let z = gz - 3; z <= gz + 3; z++) for (let x = gx - 3; x <= gx + 3; x++)
       if ((x - gx) ** 2 + (z - gz) ** 2 <= 9.5) bp.fill(x, 31, z, x, 39, z, col);
     Build.gumdrop(bp, gx, 40, gz, 3, col);
-    stones.push([gx, gz]);
   }
   for (const [x, z, h] of [[250, -12, 14], [272, 13, 12], [288, -9, 15], [240, 14, 11]]) Build.lollipop(bp, x, 31, z, h, 'x');
 
@@ -120,9 +124,7 @@ function buildJourney(gen) {
     if (x > 301) bp.fill(x, 43, -4, x, 48, 4, 0);
     if (x % 5 === 2) { bp.set(x, 49, -2, B.tunnel_light); bp.set(x, 49, 2, B.tunnel_light); }
   }
-  Build.cab(bp, 330, 43, -3, 'x', 1);
-  Build.cab(bp, 362, 43, 1, 'x', -1);
-  Build.cab(bp, 381, 43, -3, 'x', 1);
+  Build.cab(bp, 297, 43, -16, 'z', 1); // a taxi outside the entrance; the tunnel stays clear for the dash
   Build.portal(bp, 404, 42, -3, 'z', 5, 4, 'newyork');
   bp.fill(405, 42, -5, 406, 49, 5, B.concrete);
   return stones;
@@ -152,6 +154,9 @@ REALMS.journey = {
         { name: 'Sea of Swirly Twirly Gumdrops', icon: '🍬', x: 262, z: 0 },
         { name: 'Lincoln Tunnel', icon: '🚇', x: 302, z: 0 },
         { name: 'Portal to New York City', icon: '🌀', x: 404, z: 0 },
+        { name: 'Candy Sled Run', icon: '🛷', x: SLED_START, z: 0 },
+        { name: "Pepper's Candy Heist", icon: '🦝', x: J_LEVEL_X(3) + 20, z: 0 },
+        { name: 'Tunnel Dash', icon: '🪙', x: DASH_START, z: 0 },
       ],
       props: [
         { type: 'sign', x: -6, y: 76, z: 0, face: 'e', w: 6, h: 1, text: 'BACK TO THE NORTH POLE', style: 'candy' },
@@ -196,6 +201,9 @@ REALMS.journey = {
         { id: 'j_gumdrop', name: 'Gumdrop Treasure', emoji: '🍬', x: tx + 0.5, y: 43.6, z: tz + 0.5, desc: 'The shiniest gumdrop in the whole swirly twirly sea.' },
         { id: 'j_shell', name: 'Swirly Twirly Shell', emoji: '🐚', x: 262.5, y: 31.6, z: 12.5, desc: 'Found on the candy-swirl sea floor.' },
         { id: 'j_token', name: 'Lincoln Tunnel Token', emoji: '🪙', x: 352.5, y: 43.6, z: 3.5, desc: 'Good for one ride into New York City.' },
+        { id: 'j_night_mint', name: 'Midnight Mint', emoji: '🌙', night: true, x: 25.5, y: 71.8, z: -8.5, desc: 'Cool, bright, and only here after dark.' },
+        { id: 'j_night_lantern', name: 'Firefly Lantern', emoji: '🏮', night: true, x: J_LEVEL_X(2) + 15.5, y: gh(J_LEVEL_X(2) + 15, 12) + 10.6, z: 12.5, desc: 'It glows on top of a Level 2 lollipop every night.' },
+        { id: 'j_night_star', name: 'Sugar Star', emoji: '🌟', night: true, x: 224.5, y: 43.8, z: 9.5, desc: 'A shooting star made of sugar that landed by the sea.' },
       ],
     };
   },

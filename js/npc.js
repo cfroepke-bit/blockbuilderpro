@@ -296,6 +296,20 @@ class NPC {
     return false;
   }
 
+  // Take one step toward (tx, tz), climbing up one block if needed. Returns 'moved', 'water' or 'blocked'.
+  stepToward(world, tx, tz, maxStep) {
+    const p = this.pos, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+    if (d < 1e-6) return 'moved';
+    const step = Math.min(d, maxStep);
+    const nx = p.x + dx / d * step, nz = p.z + dz / d * step;
+    const at = y => world.getBlock(Math.floor(nx), Math.floor(y), Math.floor(nz));
+    const under = at(p.y - 0.5);
+    if (LIQUID[at(p.y + 0.01)] || (LIQUID[under] && !SOLID[under])) return 'water';
+    if (!this.blocked(world, nx, p.y, nz)) { p.x = nx; p.z = nz; return 'moved'; }
+    if (!this.blocked(world, nx, p.y + 1, nz) && !this.blocked(world, p.x, p.y + 1, p.z)) { p.x = nx; p.z = nz; p.y += 1; return 'moved'; }
+    return 'blocked';
+  }
+
   update(dt, world, player) {
     this.t += dt;
     const p = this.pos;
@@ -306,7 +320,10 @@ class NPC {
     let moving = false, wantYaw = this.yaw;
     const wander = this.def.wander || 0;
 
-    if (this.kind === 'narwhal') {
+    // A character with `control` set is being moved by something else, like Pepper's heist or following you as a pet
+    const c = this.control ? this.control(dt, world, player) : null;
+    if (c) { moving = c.moving; wantYaw = c.yaw; }
+    else if (this.kind === 'narwhal') {
       const a = this.t * 0.35;
       p.x = this.home.x + Math.cos(a) * wander;
       p.z = this.home.z + Math.sin(a) * wander;
@@ -329,14 +346,9 @@ class NPC {
         if (d < 0.3) { this.target = null; this.wait = 1 + Math.random() * 3; }
         else {
           wantYaw = Math.atan2(tx, tz);
-          const step = Math.min(d, this.speed * dt);
-          const nx = p.x + tx / d * step, nz = p.z + tz / d * step;
-          const feet = world.getBlock(Math.floor(nx), Math.floor(p.y + 0.01), Math.floor(nz));
-          if (LIQUID[feet] || LIQUID[world.getBlock(Math.floor(nx), Math.floor(p.y - 0.5), Math.floor(nz))] && !SOLID[world.getBlock(Math.floor(nx), Math.floor(p.y - 0.5), Math.floor(nz))]) {
-            this.target = null; this.wait = 1;
-          } else if (!this.blocked(world, nx, p.y, nz)) { p.x = nx; p.z = nz; moving = true; }
-          else if (!this.blocked(world, nx, p.y + 1, nz) && !this.blocked(world, p.x, p.y + 1, p.z)) { p.x = nx; p.z = nz; p.y += 1; moving = true; }
-          else { this.target = null; this.wait = 0.5 + Math.random() * 2; }
+          const result = this.stepToward(world, this.target[0], this.target[1], this.speed * dt);
+          if (result === 'moved') moving = true;
+          else { this.target = null; this.wait = result === 'water' ? 1 : 0.5 + Math.random() * 2; }
         }
       }
     }
@@ -373,7 +385,7 @@ class NPCManager {
   nearest(player, maxDist) {
     let best = null, bd = maxDist;
     for (const n of this.list) {
-      if (!n.model.visible) continue;
+      if (!n.model.visible || n.pet) continue; // pets only count when nothing else is nearby
       const d = Math.hypot(n.pos.x - player.pos.x, (n.pos.y - player.pos.y) * 2, n.pos.z - player.pos.z);
       if (d < bd) { bd = d; best = n; }
     }
@@ -395,7 +407,7 @@ class NPCManager {
   pick(o, d, maxDist) {
     let best = null, bd = maxDist;
     for (const n of this.list) {
-      if (!n.model.visible) continue;
+      if (!n.model.visible || n.pet) continue; // a pet never gets in the way of mining or building
       const t = n.hit(o, d);
       if (t >= 0 && t < bd) { bd = t; best = n; }
     }

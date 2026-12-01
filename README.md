@@ -59,7 +59,9 @@ Breaking the frame closes the portal.
 
 - **119 block types**, each with a texture drawn by code. Christmas blocks include presents, string lights, ornaments, gumdrops, gingerbread and a star. New York blocks include asphalt, lit windows, neon, taxi yellow and rink ice.
 - **Day and night:** a 20-minute cycle with snowfall, and the northern lights over the North Pole and the Winter Wilds at night.
-- **Quests:** 14 goals with food and block rewards. Progress is saved with each world.
+- **Journey activities:** step into a gold ring and press R. Race the candy sled run, win Pepper the Raccoon's candy heist to make Pepper your pet, or dodge cabs in the tunnel dash. The gumdrop sea has bouncing, sinking and moving gumdrops, with solid ones as checkpoints.
+- **Night on the Journey:** the candy glows, fireflies come out to be caught, and three treasures appear only after dark.
+- **Quests:** 20 goals with food and block rewards. Progress is saved with each world.
 - **Ice skating:** any ice block is slippery. Hold Shift to go faster, and press the opposite way to brake. Press G for tricks: hold a direction to change the trick, or jump first for flips, rolls and twists. Mixing tricks builds a combo.
 - **Taxis:** get into any yellow cab (R or right-click) and ride to a landmark, your map marker, or any spot on any outdoor realm's map. Every outdoor realm has a taxi stand, and a cab you build yourself works too.
 - **Sound and music:** footsteps that change with the ground, city and wind sounds, skating sounds, and original generated music for each realm. Volume controls are in the Esc menu.
@@ -89,6 +91,7 @@ Breaking the frame closes the portal.
 | `js/map.js` | Minimap and full map |
 | `js/life.js` | Talking, food, energy, sleeping, cooking and mail sorting |
 | `js/quests.js` | Quest list, progress and rewards |
+| `js/adventure.js` | Journey activities, wobbly gumdrops, fireflies and Pepper as a pet |
 | `js/tricks.js` | Skating tricks, combos and the skater model |
 | `js/taxi.js` | Taxi rides, taxi stands and safe landings |
 | `js/sound.js` | Sound effects, ambience and generated music |

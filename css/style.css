@@ -271,3 +271,7 @@ input[type=range] { width: 100%; }
 #taxiList button { text-align: left; padding: 7px 10px; font-size: 14px; }
 #taxiMap { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid #e0b020; cursor: crosshair; image-rendering: pixelated; }
 button:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Journey activities ---------- */
+#advHud { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: rgba(120, 30, 90, .8); border: 2px solid #ffd75e;
+  padding: 6px 16px; border-radius: 14px; font-size: 16px; font-weight: 700; text-align: center; max-width: 60vw; }

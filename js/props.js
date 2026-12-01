@@ -121,6 +121,8 @@ class PropLayer {
     let got = null;
     for (const it of this.items) {
       const c = it.def;
+      it.obj.visible = !c.night || daylight < 0.5; // some treasures only appear after dark
+      if (!it.obj.visible) continue;
       it.obj.position.y = c.y + Math.sin(this.t * 2.2 + it.phase) * 0.12;
       const s = 0.9 + Math.sin(this.t * 3 + it.phase) * 0.06;
       it.obj.scale.set(s, s, s);

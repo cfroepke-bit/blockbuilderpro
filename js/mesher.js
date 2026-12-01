@@ -179,7 +179,7 @@ function buildChunkMesh(world, chunk) {
           const nx = x + F.d[0], ny = y + F.d[1], nz = z + F.d[2];
           const h = padHeight[(nz + 1) * PAD + (nx + 1)];
           const sky = ny > h ? 1 : Math.max(0.08, 0.78 - (h - ny) * 0.11);
-          const bl = GLOW[id] ? 2.0 : LIGHT_CURVE[padLight[ni]];
+          const bl = GLOW[id] ? 2.0 : LIGHT_CURVE[padLight[ni]] + (NIGHT_GLOW[id] ? 4 : 0); // the shader reads +4 as "glows at night"
 
           if (isTrans) { ao[0] = ao[1] = ao[2] = ao[3] = 3; }
           else {

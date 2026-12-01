@@ -191,6 +191,8 @@ const SKY_BLOCK = new Uint8Array(256);
 const LIGHT = new Uint8Array(256);
 const GLOW = new Uint8Array(256);   // drawn full-bright (emissive look) whether or not it casts light
 const PORTAL = new Uint8Array(256);
+const NIGHT_GLOW = new Uint8Array(256); // candy that glows after dark on the Journey
+for (const k of ['candy_cane_block', 'green_cane', 'swirl_candy', 'gumdrop_red', 'gumdrop_green', 'gumdrop_yellow', 'gumdrop_purple', 'gumdrop_orange']) NIGHT_GLOW[B[k]] = 1;
 for (const d of BLOCKS) {
   if (!d) continue;
   GLOW[d.id] = (d.glow || d.light) ? 1 : 0;

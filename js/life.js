@@ -153,6 +153,18 @@ const TALK_CHOICES = [
   { key: 'bye', label: '👋 Bye!', buddy: null },
 ];
 
+// Once you've won the heist, you can also ask Pepper to come along or go home
+function talkChoices(npc) {
+  if (npc.kind !== 'raccoon' || !Quests.stats.heists) return TALK_CHOICES;
+  return [...TALK_CHOICES, { key: 'pet', label: Quests.stats.pet ? '🏠 Go home to the forest' : '🐾 Come with me!', buddy: null }];
+}
+
+// Pepper is the same friend in every realm, so always use Pepper's place in the forest list
+function friendKey(npc) {
+  if (npc.kind === 'raccoon') return 'journey:' + realmInstance('journey').npcs.findIndex(n => n.kind === 'raccoon');
+  return G.realm + ':' + G.npcs.list.indexOf(npc);
+}
+
 const XMAS_ANSWERS = {
   elf: ['Christmas is the best! We spend the whole year getting ready for it.',
     'The best way to spread Christmas cheer is singing loud for all to hear!',
@@ -206,7 +218,10 @@ function compassDir(dx, dz) {
 
 function treasureHint(npc) {
   const p = G.player;
-  const left = (G.inst.collectibles || []).filter(c => !G.collected.has(c.id));
+  const missing = (G.inst.collectibles || []).filter(c => !G.collected.has(c.id));
+  const left = missing.filter(c => !c.night || G.sky.daylight < 0.5);
+  if (!left.length && missing.length) return ANIMAL_POINT[npc.kind] ? '*it points up at the sky, then pretends to sleep* (Try again after dark.)'
+    : "There's nothing to find right now, but some treasures only appear after dark. Come back tonight!";
   if (!left.length) return npc.kind === 'human' || npc.kind === 'elf' || npc.kind === 'santa'
     ? "You've already found every treasure around here! Try another realm."
     : '*it shakes its head — nothing left to find here*';
@@ -226,7 +241,7 @@ const Talk = {
     G.mouse.left = G.mouse.right = false;
     if (document.pointerLockElement) document.exitPointerLock();
     G.talkNpc = npc;
-    Quests.addUnique('talked', G.realm + ':' + G.npcs.list.indexOf(npc));
+    Quests.addUnique('talked', friendKey(npc));
     npc.talkTimer = 9999;
     $('#talkPrompt').classList.remove('show');
     this.show(null, npc.nextLine());
@@ -241,7 +256,7 @@ const Talk = {
     $('#tbText').textContent = reply;
     const box = $('#tbChoices');
     box.innerHTML = '';
-    TALK_CHOICES.forEach((c, i) => {
+    talkChoices(npc).forEach((c, i) => {
       const b = document.createElement('button');
       b.innerHTML = `<b>${i + 1}</b> `;
       b.appendChild(document.createTextNode(c.label));
@@ -250,8 +265,9 @@ const Talk = {
     });
   },
   choose(i) {
-    const c = TALK_CHOICES[i], npc = G.talkNpc;
-    if (!c || !npc) return;
+    const npc = G.talkNpc, c = npc && talkChoices(npc)[i];
+    if (!c) return;
+    if (c.key === 'pet') { this.close(); npc.talkTimer = 0; Adventure.togglePet(); return; }
     if (c.key === 'bye') { this.close(); return; }
     if (c.key === 'more') { this.show(null, npc.nextLine()); return; }
     if (c.key === 'treasure') { this.show(c.buddy, treasureHint(npc)); return; }
@@ -459,10 +475,19 @@ function updateTalkPrompt() {
   const el = $('#talkPrompt');
   const playing = G.state === 'playing';
   const n = playing ? G.npcs.nearest(G.player, 4.5) : null;
-  G.nearNpc = n;
-  G.nearUse = playing && !n ? findNearUse() : null;
+  Adventure.updateNear();
+  if (n) Adventure.near = null; // talking comes first, so R always does what the hint says
+  const spot = Adventure.near;
+  G.nearUse = playing && !n && !spot && !Adventure.busy() ? findNearUse() : null;
+  // A pet is always close by, so only offer to talk to it when there's nothing else to use
+  const pet = playing && !n && !spot && !G.nearUse && !Adventure.busy() ? Adventure.pepper : null;
+  const nearPet = pet && pet.pet && Math.hypot(pet.pos.x - G.player.pos.x, pet.pos.z - G.player.pos.z) < 3.5 && Math.abs(pet.pos.y - G.player.pos.y) < 2 ? pet : null;
+  G.nearNpc = Adventure.busy() ? null : n || nearPet;
   let t = '';
-  if (n) t = `💬 Press R (or right-click) to talk to ${n.name}`;
+  if (Adventure.busy()) t = '';
+  else if (spot) t = `⭐ Press R to ${spot.label()}`;
+  else if (nearPet) t = '🐾 Press R to talk to Pepper';
+  else if (n) t = `💬 Press R (or right-click) to talk to ${n.name}`;
   else if (G.nearUse) t = CUBBY_COLOR[G.nearUse.id] ? '📬 Press R (or right-click the cubbies) to put the letter in'
     : USE_LABEL[G.nearUse.id] || '🚕 Press R (or right-click the taxi) to get in';
   if (t && el.textContent !== t) el.textContent = t;

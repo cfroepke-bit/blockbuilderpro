@@ -17,6 +17,7 @@ class Player {
     this.speedMul = 1;  // sugar rush / tiredness
     this.tired = false;
     this.skating = false; // gliding on ice
+    this.drive = null;    // when set (on the sled), controls horizontal movement instead of walking
   }
 
   eye() { return new THREE.Vector3(this.pos.x, this.pos.y + EYE, this.pos.z); }
@@ -92,8 +93,11 @@ class Player {
     let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.skating ? (this.sprinting ? 9.5 : 7) : this.sprinting ? 6.2 : 4.3) * this.speedMul;
     const accel = this.skating ? (!this.onGround ? 0.2 : len > 0 ? 1.5 : 0.45) : (this.onGround || this.flying || this.inWater) ? 14 : 3.5;
     const k = Math.min(1, accel * dt);
-    v.x += (wx * speed - v.x) * k;
-    v.z += (wz * speed - v.z) * k;
+    if (this.drive) this.drive(v, dt, input);
+    else {
+      v.x += (wx * speed - v.x) * k;
+      v.z += (wz * speed - v.z) * k;
+    }
 
     if (this.flying) {
       const target = ((input.jump ? 1 : 0) - (input.sneak ? 1 : 0)) * 9;

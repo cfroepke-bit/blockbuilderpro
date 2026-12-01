@@ -130,6 +130,9 @@ const Sound = {
     else if (name === 'place') { this.burst('lowpass', 500, 0.08, 0.3); this.tone(fx, 150, t, 0.09, 0.15, 'sine', 90); }
     else if (name === 'treasure') [0, 4, 9].forEach((n, i) => this.tone(fx, 660 * Math.pow(2, n / 12), t + i * 0.09, 0.35, 0.13));
     else if (name === 'quest') [0, 5, 9, 14].forEach((n, i) => this.tone(fx, 392 * Math.pow(2, n / 12), t + i * 0.13, 0.6, 0.15, 'triangle'));
+    else if (name === 'coin') [0, 5].forEach((n, i) => this.tone(fx, 880 * Math.pow(2, n / 12), t + i * 0.05, 0.18, 0.09));
+    else if (name === 'boost') this.tone(fx, 260, t, 0.35, 0.12, 'triangle', 780);
+    else if (name === 'horn') [1, 1.26].forEach(m => this.tone(fx, 330 * m, t, 0.3, 0.05, 'square'));
     else if (name === 'trick') this.burst('highpass', 1800, 0.3, 0.14);
     else if (name === 'land') [0, 7].forEach((n, i) => this.tone(fx, 520 * Math.pow(2, n / 12), t + i * 0.07, 0.25, 0.12, 'triangle'));
     else if (name === 'wobble') this.tone(fx, 320, t, 0.4, 0.12, 'triangle', 130);
@@ -177,9 +180,9 @@ const Sound = {
 
     const p = G.player;
     const speed = p ? Math.hypot(p.vel.x, p.vel.z) : 0;
-    const gliding = playing && p.skating && p.onGround;
+    const gliding = playing && (p.skating || p.drive) && p.onGround;
     this.skate.g.gain.setTargetAtTime(gliding ? Math.min(0.13, speed * 0.015) : 0, t, 0.06);
-    if (playing && p.onGround && !p.skating && !p.flying && !p.inWater && speed > 0.6) {
+    if (playing && p.onGround && !p.skating && !p.drive && !p.flying && !p.inWater && speed > 0.6) {
       this.stepDist += speed * dt;
       if (this.stepDist > 2.1) {
         this.stepDist = 0;
