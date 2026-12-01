@@ -1,6 +1,6 @@
 'use strict';
 // The address of the multiplayer server (see "Playing with friends" in README.md).
-// ws://localhost:8787 only works on the computer running the server. To play over the internet, use the
-// wss:// address of your online server. Everyone playing together needs the same address here.
+// This is the online server. To test with a server on this computer instead, use 'ws://localhost:8787'.
+// Everyone playing together needs the same address here.
 
-const NET_SERVER = 'ws://localhost:8787';
+const NET_SERVER = 'wss://blockbuilderpro.onrender.com';

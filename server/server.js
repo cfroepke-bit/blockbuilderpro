@@ -105,6 +105,13 @@ function start(ws, m) {
 }
 
 function handle(ws, m) {
+  // Players say when they're leaving, because a host's proxy can take 10 seconds or more to pass on a closed connection
+  if (m.t === 'leave') {
+    ws.done = true;
+    leaveRoom(ws);
+    ws.close();
+    return;
+  }
   if (!ws.room) { start(ws, m); return; }
   const room = ws.room, isHost = room.host === ws;
   if (m.t === 'all') {

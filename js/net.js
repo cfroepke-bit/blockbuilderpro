@@ -207,6 +207,7 @@ const Net = {
   leave() {
     const ws = this.ws;
     if (this.role === 'host') this.flush();
+    this.send({ t: 'leave' }); // tells everyone right away, instead of waiting for the connection to close
     this.ws = null;
     this.role = null;
     this.code = '';
@@ -555,6 +556,7 @@ const Net = {
   },
 
   bind() {
+    window.addEventListener('pagehide', () => this.send({ t: 'leave' })); // closing the tab
     document.querySelectorAll('.netShuffle').forEach(b => { b.onclick = () => { const r = randomLook(); this.setLook([r[0], r[1], this.myLook()[2]]); }; });
     document.querySelectorAll('.netColor').forEach(b => { b.onclick = () => { const l = this.myLook(); this.setLook([l[0], l[1], (l[2] + 1) % NET_COATS.length]); }; });
     $('#btnJoin').onclick = () => this.join($('#joinCode').value);

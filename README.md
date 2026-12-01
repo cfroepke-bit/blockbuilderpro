@@ -64,7 +64,9 @@ Up to 8 players can build together in one world.
 - **Names and messages:** these come from ready-made lists, so nobody can type in them. Press Y, then 1–8, for a quick message. Everyone appears as a winter explorer.
 - **Finding each other:** New York's taxis list friends who are in an outdoor realm.
 
-Players connect through the small server in `server/`, which passes messages along and stores nothing. To try it on one computer:
+Players connect through the small server in `server/`, which passes messages along and stores nothing. The address in `js/netconfig.js` is the online server. A free server can take about a minute to wake up.
+
+To test with a server on your own computer, change that address to `ws://localhost:8787`, then run:
 
 ```
 cd server
@@ -72,7 +74,7 @@ npm install
 npm start
 ```
 
-Then open the game in two browser windows. To play over the internet, put `server/` on a host that runs Node.js and supports WebSockets, then set its `wss://` address in `js/netconfig.js`. Everyone needs the same version of the game with the same address. The server doesn't share the game itself.
+Then open the game in two browser windows. Change the address back before publishing. To use a different online server, put `server/` on a host that runs Node.js and supports WebSockets, then set its `wss://` address in `js/netconfig.js`. Everyone needs the same version of the game with the same address. The server doesn't share the game itself.
 
 ## Also included
 
