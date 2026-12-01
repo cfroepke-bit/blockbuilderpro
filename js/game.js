@@ -76,7 +76,9 @@ const CONTROLS_HTML = `
 <tr><td>On ice</td><td>Skate! You keep gliding after you let go. Hold Shift to go faster, steer early, and press the opposite way to brake</td></tr>
 <tr><td>G (on ice)</td><td>Trick! Hold W, S, A or D for different ones, or jump first for flips, rolls and twists. Mix tricks to build a combo</td></tr>
 <tr><td>R at a taxi</td><td>Get in and ride anywhere (right-clicking the taxi works too)</td></tr>
-<tr><td>R at a gold ring</td><td>Start a Journey activity: the sled run, Pepper's heist or the tunnel dash. Press R again to stop</td></tr>
+<tr><td>R at a gold ring</td><td>Start an activity on the Journey or at the North Pole. Press R again to stop</td></tr>
+<tr><td>On a reindeer</td><td>A / D turn, Space flies up, Shift flies down, S slows down</td></tr>
+<tr><td>Ice fishing</td><td>Space when you get a bite, then Space again when the marker is in the green</td></tr>
 <tr><td>On the sled</td><td>A / D or ← → steer, Space jumps, S brakes</td></tr>
 <tr><td>H</td><td>Show / hide the controls key</td></tr>
 <tr><td>F3</td><td>Debug info</td></tr>
@@ -156,8 +158,9 @@ function updateCamera(eye, dt) {
   } else {
     const d = p.lookDir(), s = mode === 1 ? -1 : 1;
     // Pull the camera in if a block is in the way, so it never ends up inside a wall
-    let dist = G.camDist;
-    for (let t = 0.2; t <= G.camDist; t += 0.1) {
+    const camDist = Adventure.mode === 'race' ? Math.max(7, G.camDist) : G.camDist; // see past the reindeer
+    let dist = camDist;
+    for (let t = 0.2; t <= camDist; t += 0.1) {
       const id = G.world.getBlock(Math.floor(eye.x + d.x * s * t), Math.floor(eye.y + d.y * s * t), Math.floor(eye.z + d.z * s * t));
       if (SOLID[id]) { dist = Math.max(0.3, t - 0.3); break; }
     }
@@ -169,7 +172,7 @@ function updateCamera(eye, dt) {
   $('#crosshair').style.visibility = (mode === 2 || (G.freeCursor && !locked)) ? 'hidden' : 'visible';
 
   const b = G.buddy;
-  const rider = p.skating || !!p.drive; // the skater takes over on the ice and on the sled
+  const rider = p.skating || Adventure.riding(); // the skater takes over on the ice, the sled and the reindeer
   b.root.visible = mode !== 0 && !rider;
   G.skater.pivot.visible = mode !== 0 && rider;
   if (mode !== 0) {
@@ -182,9 +185,11 @@ function updateCamera(eye, dt) {
     const P = b.parts;
     P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8;
     Tricks.pose(G.skater, sw);
-    if (p.drive) { // sitting on the sled
-      G.skater.pivot.position.y = p.pos.y + SKATER_MID - 0.3;
-      G.skater.parts.legL.rotation.x = G.skater.parts.legR.rotation.x = -1.45;
+    if (Adventure.riding()) { // sitting on the sled or the reindeer
+      const onDeer = Adventure.mode === 'race';
+      G.skater.pivot.position.y = p.pos.y + SKATER_MID + (onDeer ? 0.6 : -0.3);
+      G.skater.parts.legL.rotation.set(onDeer ? -0.5 : -1.45, 0, onDeer ? -0.55 : 0);
+      G.skater.parts.legR.rotation.set(onDeer ? -0.5 : -1.45, 0, onDeer ? 0.55 : 0);
       G.skater.parts.armL.rotation.set(-0.8, 0, -0.2);
       G.skater.parts.armR.rotation.set(-0.8, 0, 0.2);
     }
@@ -833,6 +838,7 @@ function bindUI() {
   MapNav.bind();
   Sound.bind();
   Taxi.bind();
+  Adventure.bindWinter();
   $('#cookAll').onclick = () => Cook.all();
   $('#cookEat').onclick = () => Cook.eat();
   $('#cookPack').onclick = () => Cook.pack();
@@ -1004,6 +1010,13 @@ function bindInput() {
       else if (e.code === 'Escape' || e.code === 'KeyR') Talk.close();
       return;
     }
+    if (G.state === 'snowman') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (/^Digit[1-8]$/.test(e.code)) Adventure.pickSnow(+e.code.slice(5) - 1);
+      else if (e.code === 'Enter' || e.code === 'Escape') Adventure.finishSnow();
+      return;
+    }
     if (G.state === 'cook') {
       e.preventDefault();
       if (e.repeat) return;
@@ -1050,6 +1063,7 @@ function bindInput() {
       setTimeMode(order[(order.indexOf(G.settings.timeMode || 'cycle') + 1) % 3]);
     }
     else if (e.code === 'Space' && !e.repeat) {
+      if (Adventure.mode === 'fish') { Adventure.fishPress(); return; }
       // Double-tap Space to start or stop flying
       const now = performance.now();
       if (now - (G.lastSpace || 0) < 320) { toggleFlying(); G.lastSpace = 0; }

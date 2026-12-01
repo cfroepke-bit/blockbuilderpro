@@ -68,6 +68,7 @@ const Tricks = {
   },
 
   start() {
+    if (Adventure.busy()) return;
     if (!G.player.skating) { toast('⛸️ Get on some ice, then press G to do a trick', 1800); return; }
     if (this.active) return;
     this.active = this.choose();
@@ -157,7 +158,7 @@ const Tricks = {
       legR = d.backLeg ? d.backLeg * env : -stride * (1 - env);
     }
     pivot.rotation.set(flip, yaw, roll);
-    parts.legL.rotation.x = legL; parts.legR.rotation.x = legR;
+    parts.legL.rotation.set(legL, 0, 0); parts.legR.rotation.set(legR, 0, 0); // also clears the sideways tilt from riding
     parts.armL.rotation.set(-stride * 0.6 * (d ? 1 - env : 1), 0, -arms);
     parts.armR.rotation.set(stride * 0.6 * (d ? 1 - env : 1), 0, arms);
   },

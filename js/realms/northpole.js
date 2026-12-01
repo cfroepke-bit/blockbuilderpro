@@ -187,6 +187,9 @@ REALMS.northpole = {
         { name: 'Reindeer Stables', icon: '🦌', x: -70, z: -54 },
         { name: "Santa's Sleigh", icon: '🛷', x: -73, z: -33 },
         { name: 'Frozen Pond (Leon & Mr. Narwhal)', icon: '⛄', x: 40, z: 50 },
+        { name: 'Reindeer Race', icon: '🏁', x: -44, z: -20 },
+        { name: 'Snowman Field', icon: '☃️', x: -75, z: 26 },
+        { name: 'Ice Fishing', icon: '🎣', x: 40, z: 65 },
       ],
       props: [
         { type: 'sign', x: 0, y: G + 7, z: 0, face: 's', w: 4, h: 1, text: 'NORTH POLE', style: 'candy' },

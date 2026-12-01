@@ -280,3 +280,23 @@ button:disabled { opacity: .5; cursor: default; }
 #coinHud { position: absolute; left: calc(50% + 291px); bottom: 80px; min-width: 54px; text-align: center; background: rgba(0,0,0,.5);
   border: 1px solid #ffd75e; border-radius: 12px; padding: 3px 8px; font-size: 14px; font-weight: 800; color: #ffd75e; white-space: nowrap; }
 @media (max-width: 760px) { #coinHud { left: auto; right: 10px; bottom: 152px; } }
+
+/* ---------- North Pole activities ---------- */
+#snowBox { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: min(340px, 94vw); display: none; z-index: 13;
+  background: rgba(18, 40, 66, .95); border: 3px solid #9fd8ff; border-radius: 14px; padding: 14px 18px; pointer-events: auto; }
+#snowBox.show { display: block; }
+#snowBox .ckHead { font-weight: 800; font-size: 18px; color: #ffd75e; display: flex; justify-content: space-between; gap: 8px; }
+#snowBox h3 { margin: 10px 0 6px; font-size: 14px; color: #9fd8ff; }
+#snowMsg { margin-top: 8px; min-height: 2.7em; line-height: 1.35; }
+.snowRow { display: flex; flex-direction: column; gap: 5px; }
+.snowRow button { text-align: left; padding: 6px 10px; font-size: 14px; }
+.snowRow button.on { background: #2e7d32; border-color: #9fe39f; }
+#snowDone { width: 100%; margin-top: 12px; }
+#fishBox { position: absolute; left: 50%; bottom: 130px; transform: translateX(-50%); width: min(460px, 92vw); display: none; z-index: 8;
+  background: rgba(14, 44, 72, .93); border: 3px solid #6cc4f5; border-radius: 14px; padding: 14px 18px; text-align: center;
+  font-size: 17px; font-weight: 700; pointer-events: auto; cursor: pointer; }
+#fishBox.show { display: block; }
+#fishBar { position: relative; height: 26px; margin-top: 10px; background: #0b2238; border-radius: 13px; overflow: hidden; }
+#fishBar.off { visibility: hidden; }
+#fishZone { position: absolute; top: 0; bottom: 0; background: #43b581; }
+#fishMark { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; }

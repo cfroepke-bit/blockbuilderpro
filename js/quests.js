@@ -40,6 +40,16 @@ const QUESTS = [
     progress: s => s.dashBest, blocks: [['taxi_yellow', 16], ['taxi_checker', 4]] },
   { id: 'flies', icon: '✨', name: 'Night Lights', desc: 'Catch 10 fireflies on the Journey at night.', goal: 10,
     progress: s => s.fireflies, blocks: [['lamp', 12]] },
+  { id: 'race', icon: '🦌', name: 'Sky High', desc: 'Finish the reindeer race at the North Pole.', goal: 1,
+    progress: s => s.raceRuns, food: [['cookie', 3]] },
+  { id: 'racefast', icon: '⏱️', name: 'Hooves of Lightning', desc: 'Finish the reindeer race in 36 seconds or less.', goal: 1,
+    progress: s => (s.raceBest > 0 && s.raceBest <= 36 ? 1 : 0), blocks: [['star', 4]] },
+  { id: 'snowman', icon: '⛄', name: 'Frosty Fashion', desc: 'Build 2 snowmen at the North Pole.', goal: 2,
+    progress: s => s.snowmenBuilt, blocks: [['packed_snow', 32], ['snow_bricks', 32]] },
+  { id: 'fish', icon: '🎣', name: 'Gone Fishing', desc: 'Catch 5 different kinds of fish through the ice.', goal: 5,
+    progress: s => s.fishKinds.length, food: [['cocoa_marsh', 1]] },
+  { id: 'nightfish', icon: '🌙', name: 'Midnight Snack', desc: 'Catch a fish that only bites at night.', goal: 1,
+    progress: s => s.fishKinds.filter(id => FISH.some(f => f.id === id && f.night)).length, blocks: [['crystal_block', 8]] },
   { id: 'cook', icon: '🍝', name: 'Extra Everything', desc: 'Cook a meal with at least 4 toppings.', goal: 1,
     progress: s => s.cooked, food: [['syrup', 2]] },
   { id: 'mail', icon: '📬', name: 'Special Delivery', desc: 'Sort 10 letters in the mailroom.', goal: 10,
@@ -70,6 +80,8 @@ const Quests = {
       slept: num(s.slept), cooked: num(s.cooked), tricks: num(s.tricks), bestCombo: num(s.bestCombo),
       sledRuns: num(s.sledRuns), sledBest: num(s.sledBest), heists: num(s.heists), pet: num(s.pet) ? 1 : 0,
       hops: num(s.hops), dashRuns: num(s.dashRuns), dashBest: num(s.dashBest), fireflies: num(s.fireflies), coins: Math.floor(num(s.coins)),
+      raceRuns: num(s.raceRuns), raceBest: num(s.raceBest), fishCaught: num(s.fishCaught), snowmenBuilt: Math.floor(num(s.snowmenBuilt)),
+      fishKinds: list(s.fishKinds).filter(id => FISH.some(f => f.id === id)), snowmen: list(s.snowmen).slice(0, SNOW_SLOTS), owned: list(s.owned),
       talked: list(s.talked), visited: list(s.visited),
     };
     this.done = new Set(list(q.done).filter(id => QUESTS.some(x => x.id === id)));
@@ -102,7 +114,7 @@ const Quests = {
     this.last = { x: pos.x, z: pos.z };
 
     const hud = $('#skateHud');
-    hud.classList.toggle('hidden', !p.skating);
+    hud.classList.toggle('hidden', !p.skating || Adventure.busy());
     if (p.skating) hud.textContent = `⛸️ Speed ${Math.hypot(p.vel.x, p.vel.z).toFixed(1)}  ·  ${Math.floor(this.stats.skated)} blocks skated  ·  G: trick`;
 
     if (this.bannerT > 0) {

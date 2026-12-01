@@ -17,7 +17,9 @@ class Player {
     this.speedMul = 1;  // sugar rush / tiredness
     this.tired = false;
     this.skating = false; // gliding on ice
-    this.drive = null;    // when set (on the sled), controls horizontal movement instead of walking
+    // When set, an activity controls horizontal movement instead of walking.
+    // It can return 'air' to control height too (flying a reindeer) or 'still' to turn off jumping (fishing).
+    this.drive = null;
   }
 
   eye() { return new THREE.Vector3(this.pos.x, this.pos.y + EYE, this.pos.z); }
@@ -94,13 +96,15 @@ class Player {
     let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.skating ? (this.sprinting ? 9.5 : 7) : this.sprinting ? 6.2 : 4.3) * this.speedMul;
     const accel = this.skating ? (!this.onGround ? 0.2 : len > 0 ? 1.5 : 0.45) : (this.onGround || this.flying || this.inWater) ? 14 : 3.5;
     const k = Math.min(1, accel * dt);
-    if (this.drive) this.drive(v, dt, input);
-    else {
+    const driven = this.drive ? this.drive(v, dt, input) : null;
+    if (!this.drive) {
       v.x += (wx * speed - v.x) * k;
       v.z += (wz * speed - v.z) * k;
     }
 
-    if (this.flying) {
+    if (driven === 'air') {
+      // drive() already set v.y
+    } else if (this.flying) {
       const target = ((input.jump ? 1 : 0) - (input.sneak ? 1 : 0)) * 9;
       v.y += (target - v.y) * Math.min(1, 10 * dt);
     } else if (this.inWater) {
@@ -110,7 +114,7 @@ class Player {
     } else {
       v.y -= 27 * dt;
       if (v.y < -55) v.y = -55;
-      if (input.jump && this.onGround) v.y = 8.6;
+      if (input.jump && this.onGround && driven !== 'still') v.y = 8.6;
     }
 
     // Integrate in small steps so fast motion never tunnels through blocks

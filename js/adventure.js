@@ -47,13 +47,13 @@ function buildTrafficCab() {
 
 const Adventure = {
   group: null, stations: [], gums: [], flies: [], pepper: null,
-  mode: null,        // null, 'sled', 'heist' or 'dash'
+  mode: null,        // null, 'sled', 'heist' or 'dash' here; 'race', 'snow' or 'fish' in winterfun.js
   run: null,         // details of the current activity
   night: 0, wasNight: false, near: null,
   armed: 0, checkpoint: 0, crossing: false,
 
   busy() { return !!this.mode; },
-  riding() { return this.mode === 'sled'; },
+  riding() { return this.mode === 'sled' || this.mode === 'race'; },
 
   // ---------- Setup ----------
 
@@ -65,7 +65,9 @@ const Adventure = {
       this.group.traverse(o => this.disposeObject(o));
     }
     this.group = null;
-    this.stations = []; this.gums = []; this.flies = [];
+    this.stations = []; this.gums = []; this.flies = []; this.snowmen = []; this.decorating = null;
+    $('#snowBox').classList.remove('show');
+    $('#fishBox').classList.remove('show');
     this.armed = 0; this.checkpoint = 0; this.crossing = false; this.wasNight = false;
     $('#advHud').classList.add('hidden');
   },
@@ -100,6 +102,7 @@ const Adventure = {
       this.pepper = G.npcs.list.find(n => n.kind === 'raccoon') || null;
       if (this.pepper && Quests.stats.pet) this.makePet(this.pepper);
     } else if (Quests.stats.pet) this.addVisitingPet();
+    if (realm === 'northpole') this.enterNorthPole();
   },
 
   addStation(x, y, z, emoji, label, start) {
@@ -161,6 +164,8 @@ const Adventure = {
       r.control = null; r.target = null;
       if (Quests.stats.pet) this.makePet(r); else r.pos.copy(r.home);
     }
+    if (mode === 'race') this.endRace();
+    $('#fishBox').classList.remove('show');
     $('#advHud').classList.add('hidden');
     if (message) toast(message, 4500);
   },
@@ -175,15 +180,14 @@ const Adventure = {
 
   update(dt) {
     this.updateNight(dt);
-    if (G.realm !== 'journey' || !this.group) return;
+    if (!this.group) return;
     const t = performance.now() / 1000;
     for (const s of this.stations) { s.sp.position.y = s.y + 2.6 + Math.sin(t * 2) * 0.15; s.ring.rotation.z += dt; }
-    this.updateGums(dt);
+    if (G.realm === 'journey') this.updateGums(dt);
     if (!this.mode) return;
     this.run.t += dt;
-    if (this.mode === 'sled') this.updateSled(dt);
-    else if (this.mode === 'heist') this.updateHeist();
-    else this.updateDash(dt);
+    const step = { sled: 'updateSled', heist: 'updateHeist', dash: 'updateDash', race: 'updateRace', snow: 'updateSnow', fish: 'updateFish' }[this.mode];
+    this[step](dt);
   },
 
   // ---------- Candy sled run ----------

@@ -179,7 +179,7 @@ const Sound = {
 
     const p = G.player;
     const speed = p ? Math.hypot(p.vel.x, p.vel.z) : 0;
-    const gliding = playing && (p.skating || p.drive) && p.onGround;
+    const gliding = playing && (p.skating || p.drive) && p.onGround && speed > 0.3;
     this.skate.g.gain.setTargetAtTime(gliding ? Math.min(0.13, speed * 0.015) : 0, t, 0.06);
     if (playing && p.onGround && !p.skating && !p.drive && !p.flying && !p.inWater && speed > 0.6) {
       this.stepDist += speed * dt;
