@@ -300,3 +300,22 @@ button:disabled { opacity: .5; cursor: default; }
 #fishBar.off { visibility: hidden; }
 #fishZone { position: absolute; top: 0; bottom: 0; background: #43b581; }
 #fishMark { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; }
+
+/* ---------- Playing with friends ---------- */
+.netProfile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.netProfile button { padding: 5px 10px; font-size: 13px; }
+.netSwatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; }
+#joinCode { text-transform: uppercase; letter-spacing: 3px; font-weight: 700; }
+#netOff, #netOn { display: flex; flex-direction: column; gap: 10px; }
+#netCodeBox { font-size: 16px; text-align: center; }
+#netCode { font-size: 28px; letter-spacing: 4px; color: #ffd75e; margin: 0 8px; user-select: text; }
+#netLockRow { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.netPlayer { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,.06); border-radius: 6px; margin-bottom: 5px; }
+.netPlayer span:nth-child(2) { flex: 1; }
+.netPlayer button { padding: 3px 9px; font-size: 13px; }
+#netHud { position: absolute; left: 10px; top: 396px; background: rgba(20, 60, 110, .8); border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+#netFeed { position: absolute; left: 10px; top: 428px; display: flex; flex-direction: column; gap: 4px; max-width: 280px; }
+#netFeed div { background: rgba(10, 16, 24, .72); border-radius: 8px; padding: 4px 9px; font-size: 14px; }
+#quickBox { position: absolute; left: 50%; bottom: 200px; transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  width: min(480px, 92vw); background: rgba(14, 30, 54, .94); border: 2px solid #6cc4f5; border-radius: 12px; padding: 12px; pointer-events: auto; z-index: 9; }
+#quickBox button { text-align: left; padding: 7px 10px; font-size: 14px; }

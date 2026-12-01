@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Block Builder Pro</title>
+  <title>Elf Realms</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -44,6 +44,7 @@
         <tr><td>R (gold ring)</td><td>Start / stop an activity</td></tr>
         <tr><td>J</td><td>Quests</td></tr>
         <tr><td>N</td><td>Sound on / off</td></tr>
+        <tr><td>Y</td><td>Quick messages</td></tr>
         <tr><td>T</td><td>Day / night</td></tr>
         <tr><td>Esc</td><td>Pause / save</td></tr>
       </table>
@@ -86,6 +87,9 @@
     <div id="wayHud" class="hidden"></div>
     <div id="mailHud" class="hidden"></div>
     <button id="questHud" title="Quest list (J)"><span id="questText"></span><span class="mmHint">J: all quests</span></button>
+    <div id="netHud" class="hidden"></div>
+    <div id="netFeed"></div>
+    <div id="quickBox" class="hidden"></div>
     <div id="skateHud" class="hidden"></div>
     <div id="trickHud" class="hidden"></div>
     <div id="advHud" class="hidden"></div>
@@ -115,8 +119,8 @@
   <div id="menu" class="screen">
     <div class="snowfall" aria-hidden="true"></div>
     <div class="panel">
-      <h1 class="logo">Block Builder Pro</h1>
-      <p class="sub">🎄 Buddy's Christmas Journey — from the North Pole, through the Candy Cane Forest, all the way to New York City.</p>
+      <h1 class="logo">Elf Realms</h1>
+      <p class="sub">🎄 Explore, build and play from the North Pole, through the Candy Cane Forest, all the way to New York City.</p>
 
       <h2>Your worlds</h2>
       <div id="worldList"></div>
@@ -132,6 +136,18 @@
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
 
+      <h2>Join a friend's world</h2>
+      <div class="netProfile">
+        <span class="netSwatch"></span><b class="netName"></b>
+        <button class="netShuffle">🎲 New name</button>
+        <button class="netColor">🎨 Coat color</button>
+      </div>
+      <div class="row">
+        <input id="joinCode" placeholder="Room code" maxlength="6" autocomplete="off" spellcheck="false">
+        <button id="btnJoin" class="primary">Join</button>
+      </div>
+      <p class="hint">To host, open one of your worlds, press Esc and choose <b>Play with friends</b>.</p>
+
       <details class="help">
         <summary>Controls</summary>
         <div class="controls"></div>
@@ -139,10 +155,34 @@
     </div>
   </div>
 
+  <div id="friends" class="screen hidden">
+    <div class="panel narrow">
+      <h2>👥 Play with friends</h2>
+      <div id="netOff">
+        <div class="netProfile">
+        <span class="netSwatch"></span><b class="netName"></b>
+        <button class="netShuffle">🎲 New name</button>
+        <button class="netColor">🎨 Coat color</button>
+      </div>
+        <p class="hint">Friends can join this world and build with you. Only share the room code with people you know. Coins, quests, backpacks and treasures stay separate.</p>
+        <button id="btnHost" class="primary">Open this world to friends</button>
+      </div>
+      <div id="netOn">
+        <div id="netCodeBox">Room code <b id="netCode"></b> <button id="netCopy">Copy</button></div>
+        <label class="check" id="netLockRow"><input type="checkbox" id="netLock"> Lock the room (nobody new can join)</label>
+        <div id="netPlayers"></div>
+        <button id="netStop" class="danger"></button>
+      </div>
+      <p id="netStatus" class="hint"></p>
+      <button id="btnFriendsClose">Back</button>
+    </div>
+  </div>
+
   <div id="pause" class="screen hidden">
     <div class="panel narrow">
       <h2 id="pauseTitle">Paused</h2>
       <button id="btnResume" class="primary">Resume</button>
+      <button id="btnFriends">👥 Play with friends</button>
       <button id="btnBackpack">🎒 Backpack</button>
       <button id="btnQuests">📜 Quests</button>
       <button id="btnMap">🗺️ Map</button>
@@ -280,6 +320,8 @@
   <script src="js/quests.js"></script>
   <script src="js/tricks.js"></script>
   <script src="js/taxi.js"></script>
+  <script src="js/netconfig.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/life.js"></script>
   <script src="js/game.js"></script>
 </body>

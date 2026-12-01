@@ -6,6 +6,7 @@ const Storage = {
   INDEX: 'bbp.worlds',
   SETTINGS: 'bbp.settings',
   PREFIX: 'bbp.world.',
+  GUEST: 'bbp.guest.', // your own progress in a friend's world (never the world itself)
 
   list() {
     try { return JSON.parse(localStorage.getItem(this.INDEX)) || []; } catch (e) { return []; }
@@ -34,6 +35,14 @@ const Storage = {
     try { return JSON.parse(localStorage.getItem(this.PREFIX + id)); } catch (e) { return null; }
   },
 
+  saveGuest(worldId, payload) {
+    try { localStorage.setItem(this.GUEST + worldId, JSON.stringify(payload)); return true; } catch (e) { return false; }
+  },
+
+  loadGuest(worldId) {
+    try { return JSON.parse(localStorage.getItem(this.GUEST + worldId)); } catch (e) { return null; }
+  },
+
   remove(id) {
     localStorage.removeItem(this.PREFIX + id);
     this.writeIndex(this.list().filter(m => m.id !== id));
@@ -52,7 +61,7 @@ const Storage = {
   // Validates an imported payload and stores it as a new world. Returns the meta or throws.
   importText(text) {
     const p = JSON.parse(text);
-    if (!p || !p.meta || typeof p.meta.seed !== 'number' || typeof p.edits !== 'object') throw new Error('Not a Block Builder Pro world file');
+    if (!p || !p.meta || typeof p.meta.seed !== 'number' || typeof p.edits !== 'object') throw new Error('Not an Elf Realms world file');
     p.meta.id = this.newId();
     p.meta.name = String(p.meta.name || 'Imported world').slice(0, 32);
     if (!this.save(p)) throw new Error('Browser storage is full');

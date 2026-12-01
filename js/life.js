@@ -130,9 +130,10 @@ function sleepInBed() {
   $('#sleepText').textContent = night ? '💤 Buddy is sleeping… Zzz' : '💤 Buddy takes a cozy nap… Zzz';
   fx.classList.add('show');
   setTimeout(() => {
-    if (night) {
+    if (night && Net.role !== 'guest') { // in a friend's world, only the host can change the time
       if (G.settings.timeMode === 'night') { G.settings.timeMode = 'cycle'; Storage.saveSettings(G.settings); $('#setTime').value = 'cycle'; }
       G.time = 0.27; // sunrise
+      Net.sendTime();
     }
     G.energy = 100; G.lowWarned = 0;
     Quests.add('slept');
@@ -141,7 +142,7 @@ function sleepInBed() {
   setTimeout(() => fx.classList.remove('show'), 2800);
   setTimeout(() => {
     if (G.state === 'sleeping') G.state = 'playing';
-    toast(night ? '☀️ Good morning, Buddy! Energy is full again.' : '😊 Buddy feels refreshed. Energy is full again.', 2800);
+    toast(night && Net.role !== 'guest' ? '☀️ Good morning, Buddy! Energy is full again.' : '😊 Buddy feels refreshed. Energy is full again.', 2800);
     saveWorld(true);
   }, 3600);
 }

@@ -124,7 +124,6 @@ function buildJourney(gen) {
     if (x > 301) bp.fill(x, 43, -4, x, 48, 4, 0);
     if (x % 5 === 2) { bp.set(x, 49, -2, B.tunnel_light); bp.set(x, 49, 2, B.tunnel_light); }
   }
-  Build.cab(bp, 297, 43, -16, 'z', 1); // a taxi outside the entrance; the tunnel stays clear for the dash
   Build.portal(bp, 404, 42, -3, 'z', 5, 4, 'newyork');
   bp.fill(405, 42, -5, 406, 49, 5, B.concrete);
   return stones;

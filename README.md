@@ -1,4 +1,4 @@
-# Block Builder Pro: Buddy's Christmas Journey
+# Elf Realms
 
 A voxel sandbox you play in the browser, themed on the movie *Elf*. You play as Buddy. Travel by portal between three realms, dig and build anywhere, talk to characters from the movie, and find hidden collectibles.
 
@@ -53,6 +53,27 @@ Stand in a swirling portal for a moment to travel. Every realm has pre-built por
 
 Breaking the frame closes the portal.
 
+## Playing with friends
+
+Up to 8 players can build together in one world.
+
+- **Host:** open a world, press Esc and choose **Play with friends**. Share the room code only with people you know. You can lock the room or remove a player.
+- **Join:** enter the code on the title screen.
+- **Shared:** block changes, portals and the time of day. The host's game saves the world, and the session ends when the host leaves.
+- **Separate:** coins, quests, backpacks and treasures. Progress in a friend's world is stored apart from your own worlds. Challenges are played solo.
+- **Names and messages:** these come from ready-made lists, so nobody can type in them. Press Y, then 1–8, for a quick message. Everyone appears as a winter explorer.
+- **Finding each other:** New York's taxis list friends who are in an outdoor realm.
+
+Players connect through the small server in `server/`, which passes messages along and stores nothing. To try it on one computer:
+
+```
+cd server
+npm install
+npm start
+```
+
+Then open the game in two browser windows. To play over the internet, put `server/` on a host that runs Node.js and supports WebSockets, then set its `wss://` address in `js/netconfig.js`. Everyone needs the same version of the game with the same address. The server doesn't share the game itself.
+
 ## Also included
 
 - **119 block types**, each with a texture drawn by code. Christmas blocks include presents, string lights, ornaments, gumdrops, gingerbread and a star. New York blocks include asphalt, lit windows, neon, taxi yellow and rink ice.
@@ -63,7 +84,7 @@ Breaking the frame closes the portal.
 - **Night on the Journey:** the candy glows, fireflies come out to be caught, and three treasures appear only after dark.
 - **Quests:** 25 goals with food and block rewards. Progress is saved with each world.
 - **Ice skating:** any ice block is slippery. Hold Shift to go faster, and press the opposite way to brake. Press G for tricks: hold a direction to change the trick, or jump first for flips, rolls and twists. Mixing tricks builds a combo.
-- **Taxis:** get into any yellow cab (R or right-click) and ride to a landmark, your map marker, or any spot on any outdoor realm's map. Every outdoor realm has a taxi stand, and a cab you build yourself works too.
+- **Taxis:** in New York, get into any yellow cab (R or right-click) and ride to a landmark, your map marker, or any spot on any outdoor realm's map. Taxis are only in New York, where a cab you build yourself works too. Use portals to get back from other realms.
 - **Sound and music:** footsteps that change with the ground, city and wind sounds, skating sounds, and original generated music for each realm. Volume controls are in the Esc menu.
 - **Everyday life:** energy, food, cooking, sleeping in beds, and a mailroom sorting game.
 - **Interiors:** walk through doors in New York to enter the apartment and the mailroom.
@@ -94,7 +115,9 @@ Breaking the frame closes the portal.
 | `js/adventure.js` | Journey activities, wobbly gumdrops, fireflies and Pepper as a pet |
 | `js/winterfun.js` | Reindeer race, snowman building and ice fishing |
 | `js/tricks.js` | Skating tricks, combos and the skater model |
-| `js/taxi.js` | Taxi rides, taxi stands and safe landings |
+| `js/taxi.js` | New York's taxis and safe landings |
 | `js/sound.js` | Sound effects, ambience and generated music |
+| `js/net.js`, `js/netconfig.js` | Playing with friends, and the server address |
+| `server/` | The multiplayer server (Node.js) |
 | `js/storage.js` | Save, load, export and import |
 | `js/game.js` | Rendering, realms and portals, input, menus, HUD and the main loop |

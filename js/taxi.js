@@ -1,32 +1,26 @@
 'use strict';
-// Taxis: get into any yellow cab and ride to a landmark, your map marker, or any spot you click on a map.
-// Every outdoor realm has a taxi stand near its arrival point, so there's always a ride back.
+// Taxis: get into any yellow cab in New York and ride to a landmark, your map marker, or any spot you click on a map.
+// Taxis are only in New York. From the other realms, portals lead back there.
 
 const TAXI_PARTS = new Set([B.taxi_yellow, B.taxi_checker, B.tire, B.glass, B.headlight]);
 const TAXI_LIMIT = 50000; // furthest you can ride from the middle of a realm
 const TAXI_SEARCH = 24;   // how far from the chosen spot to look for a safe place to stand
 
 // Is this block part of a cab? A cab has a checkered roof sign above glass above yellow,
-// so plain taxi-yellow blocks and portal frames don't count, but a cab you build yourself does.
+// so plain taxi-yellow blocks and portal frames don't count, but a cab you build yourself in New York does.
 function isTaxi(hit) {
-  if (!TAXI_PARTS.has(hit.id)) return false;
+  if (G.realm !== 'newyork' || !TAXI_PARTS.has(hit.id)) return false;
   const w = G.world;
   for (let y = hit.y; y <= hit.y + 2; y++) for (let z = hit.z - 2; z <= hit.z + 2; z++) for (let x = hit.x - 2; x <= hit.x + 2; x++)
     if (w.getBlock(x, y, z) === B.taxi_checker && w.getBlock(x, y - 1, z) === B.glass && w.getBlock(x, y - 2, z) === B.taxi_yellow) return true;
   return false;
 }
 
-// Add a parked cab near where you arrive in each outdoor realm
+// Add a parked cab near where you arrive in New York
 function addTaxiStand(id, inst) {
-  const stands = {
-    northpole: [6, 41, 17, 'x'],
-    journey: [10, 71, 6, 'x'],
-    newyork: [-34, NY_G + 1, -64, 'z'],
-  };
-  const s = stands[id];
-  if (!s) return;
-  Build.cab(inst.gen.bp, s[0], s[1], s[2], s[3], 1);
-  inst.landmarks.push({ name: 'Taxi Stand', icon: '🚕', x: s[0] + (s[3] === 'x' ? 2 : 0), z: s[2] + (s[3] === 'z' ? 2 : 0) });
+  if (id !== 'newyork') return;
+  Build.cab(inst.gen.bp, -34, NY_G + 1, -64, 'z', 1);
+  inst.landmarks.push({ name: 'Taxi Stand', icon: '🚕', x: -34, z: -62 });
 }
 
 // The height where you'd expect to stand at a spot
@@ -111,6 +105,7 @@ const Taxi = {
     };
     const wp = G.waypoint;
     if (wp && wp.realm === id && !interior) add('📍 My map marker', { realm: id, x: wp.x, z: wp.z, name: 'your map marker' });
+    if (!interior) for (const f of Net.friendsIn(id)) add(`👥 ${f.name}`, { realm: id, x: f.x, z: f.z, name: f.name });
     if (interior) add(`🚪 ${REALMS[id].name}`, { realm: id, name: REALMS[id].name });
     else {
       add(`🏁 ${REALMS[id].name} (starting point)`, { realm: id, name: REALMS[id].name });

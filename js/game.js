@@ -73,9 +73,10 @@ const CONTROLS_HTML = `
 <tr><td>M</td><td>Realm map: drag to move it, wheel to zoom, double-click to drop a 📍 marker</td></tr>
 <tr><td>J</td><td>Quest list: see goals and rewards, and choose one to track</td></tr>
 <tr><td>N</td><td>Sound on / off</td></tr>
+<tr><td>Y</td><td>Quick messages when playing with friends (then 1–8). To host, choose <b>Play with friends</b> in the pause menu</td></tr>
 <tr><td>On ice</td><td>Skate! You keep gliding after you let go. Hold Shift to go faster, steer early, and press the opposite way to brake</td></tr>
 <tr><td>G (on ice)</td><td>Trick! Hold W, S, A or D for different ones, or jump first for flips, rolls and twists. Mix tricks to build a combo</td></tr>
-<tr><td>R at a taxi</td><td>Get in and ride anywhere (right-clicking the taxi works too)</td></tr>
+<tr><td>R at a taxi</td><td>In New York, get in and ride anywhere (right-clicking the taxi works too)</td></tr>
 <tr><td>R at a gold ring</td><td>Start an activity on the Journey or at the North Pole. Press R again to stop</td></tr>
 <tr><td>On a reindeer</td><td>A / D turn, Space flies up, Shift flies down, S slows down</td></tr>
 <tr><td>Ice fishing</td><td>Space when you get a bite, then Space again when the marker is in the green</td></tr>
@@ -171,7 +172,8 @@ function updateCamera(eye, dt) {
   const locked = document.pointerLockElement === G.renderer.domElement;
   $('#crosshair').style.visibility = (mode === 2 || (G.freeCursor && !locked)) ? 'hidden' : 'visible';
 
-  const b = G.buddy;
+  const b = Net.avatar || G.buddy;
+  if (Net.avatar) G.buddy.root.visible = false;
   const rider = p.skating || Adventure.riding(); // the skater takes over on the ice, the sled and the reindeer
   b.root.visible = mode !== 0 && !rider;
   G.skater.pivot.visible = mode !== 0 && rider;
@@ -239,8 +241,8 @@ function toast(msg, ms = 2200) {
 }
 
 function showScreen(id) {
-  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack', '#quests', '#taxi']) $(s).classList.toggle('hidden', s !== id);
-  $('#hud').classList.toggle('hidden', !(id === null || id === '#inventory' || id === '#pause' || id === '#collection' || id === '#mapScreen' || id === '#backpack' || id === '#quests'));
+  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack', '#quests', '#taxi', '#friends']) $(s).classList.toggle('hidden', s !== id);
+  $('#hud').classList.toggle('hidden', !(id === null || id === '#inventory' || id === '#pause' || id === '#collection' || id === '#mapScreen' || id === '#backpack' || id === '#quests' || id === '#friends'));
 }
 
 function renderMap() {
@@ -564,10 +566,16 @@ function savePayload() {
 function saveWorld(silent) {
   if (!G.world || G.state === 'loading') return false;
   G.meta.realm = G.realm;
-  const ok = Storage.save(savePayload());
+  let ok;
+  if (G.meta.guestOf) { // in a friend's world: save your own progress, never their world
+    const own = savePayload();
+    delete own.edits;
+    delete own.meta;
+    ok = Storage.saveGuest(G.meta.guestOf, own);
+  } else ok = Storage.save(savePayload());
   G.lastSave = performance.now();
   if (!ok) toast('Could not save — browser storage is full. Use "Export world file" to keep a copy.', 5000);
-  else if (!silent) toast('World saved');
+  else if (!silent) toast(G.meta.guestOf ? 'Your progress is saved. The host saves the world.' : 'World saved');
   return ok;
 }
 
@@ -575,6 +583,9 @@ function quitToTitle() {
   saveWorld(true);
   if (document.pointerLockElement) document.exitPointerLock();
   Adventure.clear();
+  for (const s of ['#talkBox', '#cookBox']) $(s).classList.remove('show');
+  G.talkNpc = null;
+  Net.leave();
   G.world.dispose();
   G.world = null;
   G.props.clear();
@@ -839,6 +850,7 @@ function bindUI() {
   Sound.bind();
   Taxi.bind();
   Adventure.bindWinter();
+  Net.bind();
   $('#cookAll').onclick = () => Cook.all();
   $('#cookEat').onclick = () => Cook.eat();
   $('#cookPack').onclick = () => Cook.pack();
@@ -909,7 +921,7 @@ function bindUI() {
     if (G.state === 'collection-paused') openPause();
     else closeOverlay();
   };
-  $('#btnExport').onclick = () => { if (saveWorld(true) !== false) Storage.exportFile(savePayload()); };
+  $('#btnExport').onclick = () => { if (G.meta.guestOf) { toast('Only the host can export this world', 2000); return; } if (saveWorld(true) !== false) Storage.exportFile(savePayload()); };
   $('#btnQuit').onclick = quitToTitle;
 
   const s = G.settings;
@@ -930,15 +942,22 @@ function bindUI() {
 // Time of day: 'cycle' runs the normal day/night cycle, 'day' and 'night' hold it there.
 const TIME_TARGET = { day: 0.45, night: 0.0 };
 const TIME_LABEL = { cycle: '🌗 Day & night cycle', day: '☀️ Always day', night: '🌙 Always night' };
+function currentTimeMode() { return Net.role === 'guest' ? Net.timeMode : G.settings.timeMode || 'cycle'; }
 function setTimeMode(mode) {
+  if (Net.role === 'guest') {
+    $('#setTime').value = G.settings.timeMode || 'cycle';
+    toast('Only the host can change the time of day', 1800);
+    return;
+  }
   G.settings.timeMode = mode;
   Storage.saveSettings(G.settings);
   $('#setTime').value = mode;
   toast(TIME_LABEL[mode], 1400);
+  Net.sendTime();
 }
 // Glide the clock toward the chosen time (taking the short way round) so the sky fades rather than snaps.
 function stepTime(dt) {
-  const mode = G.settings.timeMode || 'cycle';
+  const mode = currentTimeMode();
   if (mode === 'cycle') { G.time = (G.time + dt / DAY_SECONDS) % 1; return; }
   let diff = TIME_TARGET[mode] - G.time;
   diff -= Math.round(diff); // shortest way around the clock
@@ -992,6 +1011,11 @@ function bindInput() {
       if (e.code === 'KeyB' || e.code === 'Escape') { e.preventDefault(); openPause(); }
       return;
     }
+    if (G.state === 'joining') { if (e.code === 'Escape') Net.cancelJoin(); return; }
+    if (G.state === 'friends-paused') {
+      if (e.code === 'Escape') { e.preventDefault(); openPause(); }
+      return;
+    }
     if (G.state === 'quests' || G.state === 'quests-paused') {
       if (e.code === 'KeyJ' || e.code === 'Escape') {
         e.preventDefault();
@@ -1038,6 +1062,8 @@ function bindInput() {
     if (e.code === 'Escape') { openPause(); saveWorld(true); return; } // free-cursor mode (mouse look exits via the browser)
     if (e.code === 'Tab' && !e.repeat) { setFreeCursor(!G.freeCursor); return; }
     if (e.code === 'KeyH' && !e.repeat) toggleKeyHelp();
+    if (e.code === 'KeyY' && !e.repeat) { Net.toggleQuick(); return; }
+    if (Net.quickOpen && /^Digit[1-8]$/.test(e.code)) { Net.say(+e.code.slice(5) - 1); return; }
     G.keys[e.code] = true;
     if (/^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
     else if (e.code === 'KeyE') openOverlay('inventory', '#inventory', renderInventory);
@@ -1055,7 +1081,7 @@ function bindInput() {
       if (Adventure.use()) { /* started or stopped an activity */ }
       else if (G.nearNpc) Talk.open(G.nearNpc);
       else if (G.nearUse) useBlock(G.nearUse);
-      else toast('Walk up close to someone (or a taxi, bed, stove or mail cart), then press R', 1800);
+      else toast('Walk up close to someone (or a bed, stove, mail cart or New York taxi), then press R', 1800);
     }
     else if (e.code === 'KeyX' && !e.repeat) eatSnack();
     else if (e.code === 'KeyT' && !e.repeat) {
@@ -1167,7 +1193,7 @@ function tryLightPortal(hit) {
     if (plane === 'z' && s[0] !== hit.x) continue;
     const cells = portalRegion(s, plane, frame);
     if (cells) {
-      for (const [x, y, z] of cells) G.world.setBlock(x, y, z, REALM_PORTAL[realm]);
+      for (const [x, y, z] of cells) changeBlock(x, y, z, REALM_PORTAL[realm]);
       return realm;
     }
   }
@@ -1190,12 +1216,17 @@ function collapsePortal(x, y, z) {
       const px = cx + dx, py = cy + dy, pz = cz + dz, k = px + ',' + py + ',' + pz;
       if (seen.has(k)) continue;
       seen.add(k);
-      if (PORTAL[w.getBlock(px, py, pz)]) { w.setBlock(px, py, pz, 0); stack.push([px, py, pz]); n++; }
+      if (PORTAL[w.getBlock(px, py, pz)]) { changeBlock(px, py, pz, 0); stack.push([px, py, pz]); n++; }
     }
   }
 }
 
 // ---------- Block interaction ----------
+
+// Every block the player changes goes through here, so friends in the same world see it too
+function changeBlock(x, y, z, id) {
+  if (G.world.setBlock(x, y, z, id)) Net.blockChanged(x, y, z, id);
+}
 
 function breakBlock(hit) {
   if (!hit || !BLOCKS[hit.id].breakable) return;
@@ -1205,7 +1236,7 @@ function breakBlock(hit) {
       if (LIQUID[G.world.getBlock(hit.x + dx, hit.y + dy, hit.z + dz)]) { fill = B.water; break; }
     }
   }
-  G.world.setBlock(hit.x, hit.y, hit.z, fill);
+  changeBlock(hit.x, hit.y, hit.z, fill);
   if (PORTAL[hit.id] || FRAME_REALM[hit.id]) collapsePortal(hit.x, hit.y, hit.z);
   addToBackpack(hit.id, 1);
   Quests.add('mined');
@@ -1223,13 +1254,13 @@ function placeBlock(hit) {
   if (y < 0 || y >= WH) return;
   const cur = G.world.getBlock(x, y, z);
   if (cur !== 0 && !LIQUID[cur]) return;
-  if (SOLID[id] && G.player.intersectsBlock(x, y, z)) return;
+  if (SOLID[id] && (G.player.intersectsBlock(x, y, z) || Net.playerAt(x, y, z))) return;
   if (G.settings.survival) {
     const have = G.backpack.get(id) || 0;
     if (have <= 0) { toast(`No ${BLOCKS[id].name} in your backpack — mine some first (or turn off Survival building in the backpack)`, 2500); return; }
     if (have === 1) G.backpack.delete(id); else G.backpack.set(id, have - 1);
   }
-  G.world.setBlock(x, y, z, id);
+  changeBlock(x, y, z, id);
   Quests.add('placed');
   Sound.play('place');
   if (G.settings.survival) renderHotbar();
@@ -1448,6 +1479,7 @@ function frame(now) {
 
   const w = G.world, p = G.player, cam = G.camera;
   Sound.update(dt);
+  Net.frame(dt);
   if (w) {
     const realmSky = REALMS[G.realm].sky;
     if (G.state === 'loading') {
@@ -1495,7 +1527,7 @@ function frame(now) {
         G.npcs.update(dt, G.world, p);
         updateTalkPrompt();
         if (G.state === 'playing' || G.state === 'inventory' || G.state === 'collection' || G.state === 'talk' || G.state === 'cook') stepTime(dt);
-        else if (G.settings.timeMode && G.settings.timeMode !== 'cycle') stepTime(dt); // finish the fade behind the pause menu
+        else if (currentTimeMode() !== 'cycle') stepTime(dt); // finish the fade behind the pause menu
         G.world.update(p.pos.x, p.pos.z, 7);
         if (G.state === 'playing' && now - G.lastSave > 60000) saveWorld(true);
       }
@@ -1549,7 +1581,7 @@ function frame(now) {
     if (G.debug) {
       const t = G.target;
       $('#debug').textContent =
-        `Block Builder Pro  ${G.fps} fps\n` +
+        `Elf Realms  ${G.fps} fps\n` +
         `Realm: ${REALMS[G.realm].name}\n` +
         `XYZ: ${p.pos.x.toFixed(2)} ${p.pos.y.toFixed(2)} ${p.pos.z.toFixed(2)}\n` +
         `Chunk: ${Math.floor(p.pos.x) >> 4}, ${Math.floor(p.pos.z) >> 4}   loaded: ${W2.chunks.size}\n` +
@@ -1566,6 +1598,6 @@ window.addEventListener('load', () => {
     init();
   } catch (e) {
     console.error(e);
-    document.body.innerHTML = `<div style="color:#fff;font:16px sans-serif;padding:40px">Block Builder Pro could not start: ${String(e.message).replace(/</g, '&lt;')}<br>Your browser needs WebGL support.</div>`;
+    document.body.innerHTML = `<div style="color:#fff;font:16px sans-serif;padding:40px">Elf Realms could not start: ${String(e.message).replace(/</g, '&lt;')}<br>Your browser needs WebGL support.</div>`;
   }
 });
