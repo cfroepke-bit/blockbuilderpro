@@ -303,8 +303,11 @@ class NPC {
     const step = Math.min(d, maxStep);
     const nx = p.x + dx / d * step, nz = p.z + dz / d * step;
     const at = y => world.getBlock(Math.floor(nx), Math.floor(y), Math.floor(nz));
-    const under = at(p.y - 0.5);
-    if (LIQUID[at(p.y + 0.01)] || (LIQUID[under] && !SOLID[under])) return 'water';
+    // Look down to whatever is below the next step, however far the drop is
+    let y = Math.floor(p.y + 0.01);
+    while (y > 0 && !SOLID[at(y)] && !LIQUID[at(y)]) y--;
+    if (LIQUID[at(y)]) return 'water';
+    if (!this.control && p.y - (y + 1) > 2) return 'blocked'; // wandering characters stay off cliffs
     if (!this.blocked(world, nx, p.y, nz)) { p.x = nx; p.z = nz; return 'moved'; }
     if (!this.blocked(world, nx, p.y + 1, nz) && !this.blocked(world, p.x, p.y + 1, p.z)) { p.x = nx; p.z = nz; p.y += 1; return 'moved'; }
     return 'blocked';
@@ -351,6 +354,12 @@ class NPC {
           else { this.target = null; this.wait = result === 'water' ? 1 : 0.5 + Math.random() * 2; }
         }
       }
+    }
+    // A wandering character who ends up in water goes back to where they started
+    const wet = (q) => LIQUID[world.getBlock(Math.floor(q.x), Math.floor(q.y + 0.01), Math.floor(q.z))];
+    if (!this.control && this.kind !== 'narwhal' && world.isLoaded(this.home.x, this.home.z) && wet(p) && !wet(this.home)) {
+      p.copy(this.home);
+      this.target = null;
     }
     // Gravity (not for swimmers)
     if (this.kind !== 'narwhal') {

@@ -18,12 +18,10 @@ function isTaxi(hit) {
 
 // Add a parked cab near where you arrive in each outdoor realm
 function addTaxiStand(id, inst) {
-  const a = inst.arrival, ax = Math.floor(a.x), az = Math.floor(a.z);
   const stands = {
     northpole: [6, 41, 17, 'x'],
     journey: [10, 71, 6, 'x'],
     newyork: [-34, NY_G + 1, -64, 'z'],
-    overworld: [ax + 3, a.y, az - 3, 'z'],
   };
   const s = stands[id];
   if (!s) return;
@@ -31,15 +29,12 @@ function addTaxiStand(id, inst) {
   inst.landmarks.push({ name: 'Taxi Stand', icon: '🚕', x: s[0] + (s[3] === 'x' ? 2 : 0), z: s[2] + (s[3] === 'z' ? 2 : 0) });
 }
 
-// The height where you'd expect to stand at a spot, or null to use the highest ground there
+// The height where you'd expect to stand at a spot
 function taxiGroundY(realm, inst, x, z) {
   if (realm === 'newyork') return NY_G + 1;
   if (realm === 'northpole') return inst.gen.heightAt(x, z) + 1;
-  if (realm === 'journey') {
-    if (x >= 300 && x <= 405 && Math.abs(z) <= 6) return 43; // inside the tunnel, not on its roof
-    return Math.max(inst.gen.heightAt(x, z), J_WATER) + 1;
-  }
-  return null;
+  if (x >= 300 && x <= 405 && Math.abs(z) <= 6) return 43; // inside the Journey's tunnel, not on its roof
+  return Math.max(inst.gen.heightAt(x, z), J_WATER) + 1;
 }
 
 function canStand(w, x, y, z) {
@@ -73,16 +68,10 @@ function findLanding(realm, inst, x, z) {
     const d = Math.hypot(dx, dz);
     if (d > TAXI_SEARCH) continue;
     const px = x + dx, pz = z + dz;
-    let lo, hi;
-    if (base === null) {
-      let top = WH - 2;
-      while (top > 0 && !w.getBlock(px, top, pz)) top--;
-      lo = top; hi = top + 1; // top + 1 is on the ground; top is inside something thin like lights
-    } else { lo = base - 6; hi = base + 8; }
-    for (let y = lo; y <= hi; y++) {
+    for (let y = base - 6; y <= base + 8; y++) {
       if (!canStand(w, px, y, pz)) continue;
       const leafy = /leaves/.test(BLOCKS[w.getBlock(px, y - 1, pz)].key) ? 30 : 0;
-      spots.push({ x: px, y, z: pz, cost: d + (base === null ? 0 : Math.abs(y - base) * 3) + leafy });
+      spots.push({ x: px, y, z: pz, cost: d + Math.abs(y - base) * 3 + leafy });
     }
   }
   spots.sort((a, b) => a.cost - b.cost);
@@ -152,7 +141,7 @@ const Taxi = {
     else {
       const x = clamp(dest.x), z = clamp(dest.z);
       const y = taxiGroundY(dest.realm, inst, x, z);
-      travel(dest.realm, { x: x + 0.5, y: y === null ? 80 : y, z: z + 0.5, yaw: G.player.yaw });
+      travel(dest.realm, { x: x + 0.5, y, z: z + 0.5, yaw: G.player.yaw });
       G.taxiSpot = { x, z, name: dest.name };
     }
     $('#loadTitle').textContent = `🚕 Riding to ${dest.name}…`;

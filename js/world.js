@@ -304,7 +304,7 @@ function parseEditMap(obj) {
   if (!obj) return edits;
   for (const k of Object.keys(obj)) {
     const arr = obj[k], m = new Map();
-    for (let j = 0; j + 1 < arr.length; j += 2) m.set(arr[j], arr[j + 1]);
+    for (let j = 0; j + 1 < arr.length; j += 2) m.set(arr[j], BLOCKS[arr[j + 1]] ? arr[j + 1] : 0); // removed blocks become air
     edits.set(Number(k), m);
   }
   return edits;

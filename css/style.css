@@ -275,3 +275,8 @@ button:disabled { opacity: .5; cursor: default; }
 /* ---------- Journey activities ---------- */
 #advHud { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: rgba(120, 30, 90, .8); border: 2px solid #ffd75e;
   padding: 6px 16px; border-radius: 14px; font-size: 16px; font-weight: 700; text-align: center; max-width: 60vw; }
+
+/* ---------- Coin wallet ---------- */
+#coinHud { position: absolute; left: calc(50% + 291px); bottom: 80px; min-width: 54px; text-align: center; background: rgba(0,0,0,.5);
+  border: 1px solid #ffd75e; border-radius: 12px; padding: 3px 8px; font-size: 14px; font-weight: 800; color: #ffd75e; white-space: nowrap; }
+@media (max-width: 760px) { #coinHud { left: auto; right: 10px; bottom: 152px; } }

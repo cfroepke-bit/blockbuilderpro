@@ -10,6 +10,9 @@ const FOODS = {
   chocolate:  { emoji: '🍫', name: 'Chocolate', energy: 15, rush: 8 },
   snowcone:   { emoji: '🍧', name: 'Snow Cone', energy: 10, rush: 0 },
   syrup:      { emoji: '🍯', name: 'Maple Syrup', energy: 20, rush: 20, msg: 'Buddy drinks the whole bottle of maple syrup. Glug glug glug!' },
+  cocoa:      { emoji: '☕', name: 'Hot Cocoa', energy: 30, rush: 15, msg: 'Warm, rich and chocolatey. Toasty all the way to your toes!' },
+  cocoa_marsh: { emoji: '☕', name: 'Marshmallow Cocoa', energy: 45, rush: 25, msg: 'Hot cocoa under a fluffy mountain of marshmallows!' },
+  cocoa_mint: { emoji: '☕', name: 'Peppermint Cocoa', energy: 60, rush: 40, msg: 'Hot cocoa with a peppermint swirl. Cozy AND zingy!' },
   milk:       { emoji: '🥛', name: 'Glass of Milk', energy: 20, rush: 0 },
   cookie:     { emoji: '🍪', name: 'Cookie', energy: 25, rush: 0 },
   pretzel:    { emoji: '🥨', name: 'Pretzel', energy: 30, rush: 0 },
@@ -154,7 +157,15 @@ const TALK_CHOICES = [
 ];
 
 // Once you've won the heist, you can also ask Pepper to come along or go home
+const COCOA_MENU = [['cocoa', 5], ['cocoa_marsh', 8], ['cocoa_mint', 10]]; // [food, price in coins]
+
 function talkChoices(npc) {
+  if (npc.def.shop === 'cocoa') {
+    return [
+      ...COCOA_MENU.map(([food, price]) => ({ key: 'buy', food, price, label: `${FOODS[food].emoji} ${FOODS[food].name}: 🪙 ${price}` })),
+      ...TALK_CHOICES.filter(c => c.key === 'more' || c.key === 'bye'),
+    ];
+  }
   if (npc.kind !== 'raccoon' || !Quests.stats.heists) return TALK_CHOICES;
   return [...TALK_CHOICES, { key: 'pet', label: Quests.stats.pet ? '🏠 Go home to the forest' : '🐾 Come with me!', buddy: null }];
 }
@@ -234,6 +245,20 @@ function treasureHint(npc) {
   return `I think I saw something shiny about ${dist} blocks to the ${dir}.${up}`;
 }
 
+// Buy something with challenge coins. Returns what the seller says.
+function buyFood(food, price) {
+  const s = Quests.stats, name = FOODS[food].name;
+  if (s.coins < price) {
+    return `You need 🪙 ${price} for a ${name}, and you have ${s.coins}. You can earn coins from the challenges on the Journey. Come back soon!`;
+  }
+  s.coins -= price;
+  addFood(food);
+  Quests.renderHud();
+  Sound.play('coin');
+  saveWorld(true);
+  return `One ${name}, coming right up! Careful, it's hot.\n\n(It's in your lunchbox 🍱. Open your backpack (B) and click it to drink. You have 🪙 ${s.coins} left.)`;
+}
+
 const Talk = {
   open(npc) {
     if (G.state !== 'playing') return;
@@ -269,6 +294,7 @@ const Talk = {
     if (!c) return;
     if (c.key === 'pet') { this.close(); npc.talkTimer = 0; Adventure.togglePet(); return; }
     if (c.key === 'bye') { this.close(); return; }
+    if (c.key === 'buy') { this.show(null, buyFood(c.food, c.price)); return; }
     if (c.key === 'more') { this.show(null, npc.nextLine()); return; }
     if (c.key === 'treasure') { this.show(c.buddy, treasureHint(npc)); return; }
     if (c.key === 'xmas') {
@@ -499,7 +525,7 @@ function initLife(payload) {
   G.energy = payload && typeof payload.energy === 'number' ? payload.energy : 100;
   G.rush = 0; G.lowWarned = 0;
   G.mail = { letter: null, sorted: payload && payload.mailSorted ? payload.mailSorted | 0 : 0 };
-  G.waypoint = payload && payload.waypoint ? payload.waypoint : null;
+  G.waypoint = payload && payload.waypoint && REALMS[payload.waypoint.realm] ? payload.waypoint : null;
   renderLunchButton();
   renderEnergy();
   Mail.render();

@@ -89,6 +89,7 @@ class Player {
     this.sprinting = input.sprint && input.fwd > 0 && !this.flying && !this.inWater && !this.tired;
     // On ice you build up speed slowly and keep gliding; a jump from the ice keeps its momentum
     if (this.flying || this.inWater) this.skating = false;
+    else if (PORTAL[world.getBlock(fx, Math.floor(p.y + 0.5), fz)]) this.skating = false; // don't slide out of a portal
     else if (this.onGround) this.skating = !!SLIPPERY[this.groundBlock(world)];
     let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.skating ? (this.sprinting ? 9.5 : 7) : this.sprinting ? 6.2 : 4.3) * this.speedMul;
     const accel = this.skating ? (!this.onGround ? 0.2 : len > 0 ? 1.5 : 0.45) : (this.onGround || this.flying || this.inWater) ? 14 : 3.5;

@@ -152,7 +152,7 @@ const PORTAL_OPTS = { cat: 'special', render: 'translucent', solid: false, glow:
 defBlock(113, 'portal_northpole', 'North Pole Portal', Object.assign({ portal: 'northpole' }, PORTAL_OPTS));
 defBlock(114, 'portal_journey', 'Journey Portal', Object.assign({ portal: 'journey' }, PORTAL_OPTS));
 defBlock(115, 'portal_newyork', 'New York Portal', Object.assign({ portal: 'newyork' }, PORTAL_OPTS));
-defBlock(116, 'portal_overworld', 'Winter Wilds Portal', Object.assign({ portal: 'overworld' }, PORTAL_OPTS));
+// 116 was the Winter Wilds portal (removed). Don't reuse the number: old saves may still contain it.
 
 defBlock(117, 'road_line_x', 'Road Marking (E-W)', NY);
 defBlock(118, 'street_lamp', 'Street Lamp', { cat: 'nyc', tex: 'lamp', glow: true });
@@ -173,9 +173,9 @@ defBlock(130, 'kitchen_tile', 'Kitchen Tile', NY);
 
 // Which frame block opens a portal to which realm
 const SLIPPERY = { [B.ice]: true, [B.blue_ice]: true, [B.rink_ice]: true }; // blocks you skate on
-const FRAME_REALM = { [B.peppermint]: 'northpole', [B.candy_cane_block]: 'journey', [B.taxi_yellow]: 'newyork', [B.blue_ice]: 'overworld' };
-const REALM_PORTAL = { northpole: B.portal_northpole, journey: B.portal_journey, newyork: B.portal_newyork, overworld: B.portal_overworld };
-const REALM_FRAME = { northpole: B.peppermint, journey: B.candy_cane_block, newyork: B.taxi_yellow, overworld: B.blue_ice };
+const FRAME_REALM = { [B.peppermint]: 'northpole', [B.candy_cane_block]: 'journey', [B.taxi_yellow]: 'newyork' };
+const REALM_PORTAL = { northpole: B.portal_northpole, journey: B.portal_journey, newyork: B.portal_newyork };
+const REALM_FRAME = { northpole: B.peppermint, journey: B.candy_cane_block, newyork: B.taxi_yellow };
 
 // Inventory categories for the original blocks
 const NATURE_KEYS = ['grass', 'dirt', 'stone', 'sand', 'gravel', 'water', 'oak_log', 'oak_leaves', 'coal_ore', 'iron_ore', 'gold_ore',

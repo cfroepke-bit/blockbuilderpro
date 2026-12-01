@@ -86,7 +86,6 @@ function buildNorthPole(bp, seed) {
   }
 
   // ---- Portals ----
-  Build.portal(bp, -16, G, 24, 'x', 3, 4, 'overworld');
   Build.portal(bp, -2, G, 24, 'x', 3, 4, 'journey');
   Build.portal(bp, 12, G, 24, 'x', 3, 4, 'newyork');
   bp.fill(-18, G, 22, 18, G, 27, B.snow_bricks);
@@ -192,7 +191,6 @@ REALMS.northpole = {
       props: [
         { type: 'sign', x: 0, y: G + 7, z: 0, face: 's', w: 4, h: 1, text: 'NORTH POLE', style: 'candy' },
         { type: 'sign', x: 0, y: G + 7, z: 0, face: 'n', w: 4, h: 1, text: 'NORTH POLE', style: 'candy' },
-        { type: 'sign', x: -14, y: G + 6, z: 24, face: 'n', w: 6, h: 1, text: 'TO THE WINTER WILDS', style: 'wood' },
         { type: 'sign', x: 0, y: G + 6, z: 24, face: 'n', w: 6, h: 1, text: 'TO THE CANDY CANE FOREST', style: 'candy' },
         { type: 'sign', x: 14, y: G + 6, z: 24, face: 'n', w: 6, h: 1, text: 'TO NEW YORK CITY', style: 'gold' },
         { type: 'sign', x: 0, y: G + 10, z: -30, face: 's', w: 16, h: 2, text: "SANTA'S WORKSHOP", style: 'gold' },

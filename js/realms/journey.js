@@ -181,7 +181,7 @@ REALMS.journey = {
           'Hop from gumdrop to gumdrop — don\'t fall in the swirls!',
           'The Lincoln Tunnel is just across the sea.',
         ], 'red', 1),
-        { name: 'Tunnel Elf', kind: 'elf', x: 296, y: 43, z: 4, wander: 2, look: { shirt: 'blue', hat: 'blue' }, lines: [
+        { name: 'Tunnel Elf', kind: 'elf', x: 298, y: 43, z: 4, wander: 2, look: { shirt: 'blue', hat: 'blue' }, lines: [
           'That\'s the Lincoln Tunnel. New York City is on the other side!',
           'Watch out for the cabs in there. They do NOT stop for elves.',
         ] },

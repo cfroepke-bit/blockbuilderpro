@@ -149,7 +149,6 @@ function buildNewYork(bp, seed) {
   bp.fill(-60, G, -78, -44, G, -46, B.packed_snow);
   Build.portal(bp, -56, G, -74, 'z', 3, 4, 'northpole');
   Build.portal(bp, -56, G, -64, 'z', 3, 4, 'journey');
-  Build.portal(bp, -56, G, -54, 'z', 3, 4, 'overworld');
   // Santa's sleigh crash site
   Build.sleigh(bp, -112, Y, -66);
   for (const [x, z, id] of [[-104, -63, B.gift_red], [-103, -68, B.gift_green], [-106, -70, B.gift_blue], [-101, -65, B.gift_red], [-115, -60, B.gift_green]]) bp.set(x, Y, z, id);
@@ -207,6 +206,16 @@ function buildNewYork(bp, seed) {
   }
   Build.pine(bp, 31, Y, -45, 18, seed, true);
   for (let y = Y; y <= Y + 2; y++) bp.set(18, y, -42, B.iron_post);
+
+  // Hot cocoa stand beside the rink stairs, with its counter facing them (+x)
+  bp.fill(14, Y, -47, 18, Y + 3, -44, 0);
+  bp.fill(14, Y, -47, 14, Y + 2, -44, B.spruce_planks);
+  for (const z of [-47, -44]) bp.fill(14, Y, z, 18, Y + 2, z, B.spruce_planks);
+  bp.fill(18, Y, -46, 18, Y, -45, B.oak_planks);
+  bp.fill(14, Y + 3, -47, 19, Y + 3, -44, B.awning);
+  bp.fill(19, Y + 4, -47, 19, Y + 4, -44, B.spruce_planks); // holds the sign, level with the front of the awning
+  bp.set(15, Y + 2, -46, B.lamp);
+  bp.set(15, Y, -45, B.chocolate); bp.set(15, Y + 1, -45, B.marshmallow);
 
   // ================= Gimbels department store (lot -1,-1) =================
   nyTower(bp, -29, -29, -2, -2, G, 60, B.limestone, { lit: 0.6, floor: B.red_carpet });
@@ -325,6 +334,7 @@ REALMS.newyork = {
         { name: 'Central Park', icon: '🌳', x: -96, z: -96 },
         { name: "Santa's Sleigh Crash", icon: '🛷', x: -108, z: -64 },
         { name: 'Rockefeller Center Rink', icon: '⛸️', x: 24, z: -57 },
+        { name: 'Hot Cocoa Stand', icon: '☕', x: 21, z: -45 },
         { name: 'Gimbels & Santaland', icon: '🛍️', x: -15, z: -15 },
         { name: "World's Best Cup of Coffee", icon: '☕', x: 59, z: -6 },
         { name: 'Empire State Building', icon: '🏙️', x: 64, z: 25 },
@@ -334,9 +344,9 @@ REALMS.newyork = {
       props: [
         { type: 'sign', x: -56, y: G + 6, z: -72, face: 'e', w: 5, h: 1, text: 'TO THE NORTH POLE', style: 'candy' },
         { type: 'sign', x: -56, y: G + 6, z: -62, face: 'e', w: 5, h: 1, text: 'TO THE CANDY CANE FOREST', style: 'candy' },
-        { type: 'sign', x: -56, y: G + 6, z: -52, face: 'e', w: 5, h: 1, text: 'TO THE WINTER WILDS', style: 'wood' },
         { type: 'sign', x: -42, y: Y + 2, z: -42, face: 'e', w: 5, h: 1, text: 'CENTRAL PARK', style: 'street' },
         { type: 'sign', x: 18, y: Y + 2, z: -42, face: 's', w: 8, h: 1, text: 'ROCKEFELLER CENTER', style: 'gold' },
+        { type: 'sign', x: 19, y: Y + 4, z: -45.5, face: 'e', w: 4, h: 1, text: 'HOT COCOA', style: 'candy' },
         { type: 'sign', x: -15, y: G + 12, z: -2, face: 's', w: 14, h: 3, text: 'GIMBELS', style: 'marquee' },
         { type: 'sign', x: -15, y: Y + 3, z: -26, face: 's', w: 6, h: 1, text: 'SANTALAND', style: 'candy' },
         { type: 'sign', x: 59, y: G + 7, z: -1, face: 's', w: 10, h: 3, text: "WORLD'S BEST\nCUP OF COFFEE", style: 'neon' },
@@ -408,6 +418,13 @@ REALMS.newyork = {
         ny('New Yorker', 48, Y, 20, { shirt: 'red', hair: 'blonde', long: true }, ['Merry Christmas!', 'The Empire State Building is right here.']),
         ny('New Yorker', -32, Y, -20, { shirt: 'blue', hair: 'brown' }, ['Gimbels has the best Santaland in the city.', 'Taxi! TAXI!']),
         ny('New Yorker', 20, Y, -32, { shirt: 'green', hair: 'gray' }, ['Have you been to the rink?', "It's freezing out here."]),
+        // Keep new characters at the end: saved talk progress uses each character's place in this list
+        Object.assign(ny('Marlo', 16.5, Y, -45, { shirt: 'orange', hair: 'black' }, [
+          'Cold toes? I have just the thing. What can I get you?',
+          'My secret is stirring it slowly. Very, very slowly.',
+          'Skaters get thirsty, and cocoa makes you faster. Funny how that works out for me!',
+          'No coins? Try the challenges on the Journey. I hear the raccoon is tricky.',
+        ], 0), { shop: 'cocoa' }),
       ],
       collectibles: [
         { id: 'ny_coffee', name: "World's Best Cup of Coffee", emoji: '☕', x: 58.5, y: G + 2.6, z: -8.5, desc: 'You did it! Congratulations! World\'s best cup of coffee!' },

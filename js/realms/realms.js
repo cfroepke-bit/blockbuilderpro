@@ -6,7 +6,7 @@
 // yaw: 0 faces -z (north), Math.PI faces +z, -Math.PI/2 faces +x (east), Math.PI/2 faces -x.
 
 const REALMS = {};
-const REALM_ORDER = ['northpole', 'journey', 'newyork', 'hobbs', 'mailroom', 'overworld'];
+const REALM_ORDER = ['northpole', 'journey', 'newyork', 'hobbs', 'mailroom'];
 
 // Base class for hand-built realms: terrain(chunk) + features(chunk), then the blueprint on top.
 class RealmGen {
@@ -39,46 +39,3 @@ class RealmGen {
     }
   }
 }
-
-// ---------- The Winter Wilds (the original endless world, now wintry) ----------
-
-REALMS.overworld = {
-  id: 'overworld',
-  name: 'The Winter Wilds',
-  sky: { snow: true, aurora: true },
-  create(seed) {
-    const gen = new WorldGen(seed);
-    const s = gen.findSpawn();
-    const sx = Math.floor(s.x), sz = Math.floor(s.z), sy = s.y - 1; // sy = surface block
-    const bp = new Blueprint();
-    // A snowy shrine with a portal back to the North Pole
-    bp.fill(sx - 6, sy - 3, sz - 6, sx + 6, sy, sz + 6, B.packed_snow);
-    bp.fill(sx - 6, sy + 1, sz - 6, sx + 6, sy + 14, sz + 6, 0);
-    bp.fill(sx - 5, sy, sz - 5, sx + 5, sy, sz + 5, B.snow_bricks);
-    Build.portal(bp, sx - 2, sy + 1, sz - 4, 'x', 3, 4, 'northpole');
-    Build.caneLamp(bp, sx - 5, sy + 1, sz - 5, 4); Build.caneLamp(bp, sx + 5, sy + 1, sz - 5, 4);
-    Build.caneLamp(bp, sx - 5, sy + 1, sz + 5, 4); Build.caneLamp(bp, sx + 5, sy + 1, sz + 5, 4);
-    Build.pine(bp, sx - 4, sy + 1, sz + 2, 7, 3);
-    bp.set(sx + 4, sy + 1, sz + 2, B.gift_red); bp.set(sx + 4, sy + 1, sz + 3, B.gift_green); bp.set(sx + 3, sy + 1, sz + 3, B.gift_blue);
-    bp.set(sx + 4, sy + 2, sz + 3, B.gift_blue);
-    gen.bp = bp;
-    return {
-      gen,
-      arrival: { x: sx + 0.5, y: sy + 1, z: sz + 0.5, yaw: Math.PI },
-      landmarks: [{ name: 'Portal to the North Pole', icon: '🌀', x: sx, z: sz - 4 }],
-      props: [
-        { type: 'sign', x: sx, y: sy + 7, z: sz - 4, face: 's', w: 5, h: 1, text: 'TO THE NORTH POLE', style: 'candy' },
-        { type: 'sign', x: sx, y: sy + 7, z: sz - 4, face: 'n', w: 5, h: 1, text: 'TO THE NORTH POLE', style: 'candy' },
-      ],
-      npcs: [],
-      collectibles: [
-        { id: 'ww_present', name: 'A Lost Present', emoji: '🎁', x: sx + 3.5, y: sy + 2.5, z: sz + 2.5,
-          desc: 'It must have fallen out of Santa\'s sleigh on the way past.' },
-        { id: 'ww_snowflake', name: 'The Perfect Snowflake', emoji: '❄️', x: sx - 4.5, y: sy + 5.6, z: sz + 5.5,
-          desc: 'No two are alike — but this one is the best one.' },
-        { id: 'ww_mitten', name: 'A Lonely Mitten', emoji: '🧤', x: sx + 5.5, y: sy + 1.5, z: sz - 2.5,
-          desc: 'Somebody out here has one cold hand.' },
-      ],
-    };
-  },
-};

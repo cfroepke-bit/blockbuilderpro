@@ -8,7 +8,6 @@ const MUSIC_MOODS = {
   journey:   { seed: 5207, root: 65, scale: [0, 2, 5, 7, 9], chords: [0, 2, 4, 1], beat: 0.38, wave: 'sine' },
   newyork:   { seed: 6311, root: 57, scale: [0, 3, 5, 7, 10], chords: [0, 2, 3, 1], beat: 0.46, wave: 'triangle' },
   indoors:   { seed: 7411, root: 60, scale: [0, 2, 4, 7, 9], chords: [0, 4, 2, 3], beat: 0.6, wave: 'sine' },
-  overworld: { seed: 8513, root: 55, scale: [0, 2, 3, 7, 10], chords: [0, 3, 2, 4], beat: 0.64, wave: 'sine' },
 };
 
 // Compose one 32-step tune (8 bars, 4 steps each): two short ideas arranged A A B A.

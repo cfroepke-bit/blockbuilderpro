@@ -84,7 +84,7 @@ const CONTROLS_HTML = `
 </table>
 <p class="tip"><b>Portals:</b> stand in a swirling portal to travel. To build your own, make a rectangle frame
 (at least 2 wide and 3 tall inside) and right-click it with the <b>Jingle Bell</b>:
-<b>Peppermint</b> → North Pole · <b>Candy Cane</b> → the Journey · <b>Taxi Yellow</b> → New York · <b>Blue Ice</b> → Winter Wilds.</p>`;
+<b>Peppermint</b> → North Pole · <b>Candy Cane</b> → the Journey · <b>Taxi Yellow</b> → New York.</p>`;
 
 const DAY_SECONDS = 1200; // one full day/night cycle = 20 minutes
 const REACH = 6;
@@ -429,18 +429,21 @@ function startWorld(meta, payload) {
   G.realmCache = {};
   G.taxiSpot = null;
   G.realmEdits = {};
+  G.retiredEdits = {}; // builds from realms that were removed: kept in the save as they are, but not loaded
   G.player = new Player();
   let realm = 'northpole', pstate = null;
   if (payload) {
     if (payload.v >= 2) {
-      for (const k of Object.keys(payload.edits || {})) if (REALMS[k]) G.realmEdits[k] = parseEditMap(payload.edits[k]);
-      if (REALMS[payload.realm]) realm = payload.realm;
+      for (const k of Object.keys(payload.edits || {})) {
+        if (REALMS[k]) G.realmEdits[k] = parseEditMap(payload.edits[k]);
+        else G.retiredEdits[k] = payload.edits[k];
+      }
+      // If the saved realm was removed, start at the North Pole: the saved position means nothing there
+      if (REALMS[payload.realm]) { realm = payload.realm; pstate = payload.player || null; }
     } else {
-      // Saves from before the realms update become the Winter Wilds
-      G.realmEdits.overworld = parseEditMap(payload.edits);
-      realm = 'overworld';
+      // Saves from before the realms update were all in the Winter Wilds, which was removed
+      G.retiredEdits.overworld = payload.edits;
     }
-    pstate = payload.player || null;
     G.collected = new Set(payload.collected || []);
     G.backpack = new Map(payload.backpack || []);
     G.time = typeof payload.time === 'number' ? payload.time : 0.3;
@@ -532,7 +535,7 @@ function travel(dest, arrive) {
 function savePayload() {
   const p = G.player;
   G.realmEdits[G.realm] = G.world.edits;
-  const edits = {};
+  const edits = Object.assign({}, G.retiredEdits);
   for (const k of Object.keys(G.realmEdits)) edits[k] = serializeEditMap(G.realmEdits[k]);
   return {
     v: 2,

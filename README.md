@@ -1,6 +1,6 @@
 # Block Builder Pro: Buddy's Christmas Journey
 
-A voxel sandbox you play in the browser, themed on the movie *Elf*. You play as Buddy. Travel by portal between four realms, dig and build anywhere, talk to characters from the movie, and find hidden collectibles.
+A voxel sandbox you play in the browser, themed on the movie *Elf*. You play as Buddy. Travel by portal between three realms, dig and build anywhere, talk to characters from the movie, and find hidden collectibles.
 
 ## How to play
 
@@ -38,7 +38,6 @@ Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an inst
 - **The North Pole** (where you start) has Santa's Workshop, with its toy assembly lines, the Etch A Sketch department, the jack-in-the-box testing station and Santa's office. Around it are the elf village, Papa Elf's cabin (with Buddy's too-long bed), the reindeer stables and Santa's sleigh, and a frozen pond with Leon the Snowman, Mr. Narwhal and the baby puffins.
 - **The Journey** follows the seven levels of the Candy Cane Forest, then the Sea of Swirly Twirly Gumdrops (hop across the gumdrops), then the Lincoln Tunnel, which ends at a portal to New York.
 - **New York City** has Central Park (bare winter trees, a frozen pond, the rangers and the crashed sleigh) and a Rockefeller Center-style ice rink with a golden statue and a giant tree. It also has Gimbels with Santaland and Buddy's paper snowflakes, the World's Best Cup of Coffee diner, the Empire State Building with Greenway Press and the mailroom, and the Hobbs family brownstone. The city streets go on forever, with generated buildings, water towers and yellow cabs.
-- **The Winter Wilds** is the original endless world, now mostly snowy.
 
 Past each realm's hand-built centre, the world continues endlessly with generated landmarks.
 
@@ -51,15 +50,15 @@ Stand in a swirling portal for a moment to travel. Every realm has pre-built por
 | Peppermint | The North Pole |
 | Candy Cane | The Journey |
 | Taxi Yellow | New York City |
-| Blue Ice | The Winter Wilds |
 
 Breaking the frame closes the portal.
 
 ## Also included
 
 - **119 block types**, each with a texture drawn by code. Christmas blocks include presents, string lights, ornaments, gumdrops, gingerbread and a star. New York blocks include asphalt, lit windows, neon, taxi yellow and rink ice.
-- **Day and night:** a 20-minute cycle with snowfall, and the northern lights over the North Pole and the Winter Wilds at night.
+- **Day and night:** a 20-minute cycle with snowfall, and the northern lights over the North Pole at night.
 - **Journey activities:** step into a gold ring and press R. Race the candy sled run, win Pepper the Raccoon's candy heist to make Pepper your pet, or dodge cabs in the tunnel dash. The gumdrop sea has bouncing, sinking and moving gumdrops, with solid ones as checkpoints.
+- **Coins and cocoa:** the sled run, heist, gumdrop crossing and tunnel dash all pay coins, which are saved with your world. Spend them on three kinds of hot cocoa at Marlo's stand by the New York rink.
 - **Night on the Journey:** the candy glows, fireflies come out to be caught, and three treasures appear only after dark.
 - **Quests:** 20 goals with food and block rewards. Progress is saved with each world.
 - **Ice skating:** any ice block is slippery. Hold Shift to go faster, and press the opposite way to brake. Press G for tricks: hold a direction to change the trick, or jump first for flips, rolls and twists. Mixing tricks builds a combo.
@@ -68,7 +67,7 @@ Breaking the frame closes the portal.
 - **Everyday life:** energy, food, cooking, sleeping in beds, and a mailroom sorting game.
 - **Interiors:** walk through doors in New York to enter the apartment and the mailroom.
 - **Collectibles:** hidden treasures to find, such as the World's Best Cup of Coffee and spaghetti with maple syrup. Track them on the Collection screen (C).
-- **Saving:** worlds save automatically to the browser. Each realm keeps its own building edits. You can export a world to a file and import it again. Worlds saved before this update open in the Winter Wilds.
+- **Saving:** worlds save automatically to the browser. Each realm keeps its own building edits. You can export a world to a file and import it again. The Winter Wilds realm was removed. Anything built there stays stored in the save, and worlds last saved there open at the North Pole.
 
 ## Code layout
 
@@ -77,9 +76,9 @@ Breaking the frame closes the portal.
 | `js/noise.js` | Seeded random numbers and simplex noise |
 | `js/textures.js`, `js/textures_xmas.js` | Procedural 16×16 textures and the atlas |
 | `js/blocks.js` | Block registry and portal frame rules |
-| `js/worldgen.js` | The Winter Wilds terrain, caves, ores and trees |
+| `js/worldgen.js` | World size, shared by every realm |
 | `js/realms/blueprint.js` | Hand-built structure system and shared builders (portals, candy canes, pines, cabs, sleigh, cottages) |
-| `js/realms/realms.js` | Realm registry and the Winter Wilds shrine |
+| `js/realms/realms.js` | Realm registry and the base class for realm terrain |
 | `js/realms/northpole.js`, `journey.js`, `newyork.js` | Each realm's map, characters, signs and collectibles |
 | `js/mesher.js` | Chunk meshing, ambient occlusion and lighting |
 | `js/world.js` | Chunk storage, edits, streaming and ray casting |

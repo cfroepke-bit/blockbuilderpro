@@ -5,7 +5,7 @@
 //   food:   [[food key, count], ...]   goes in the lunchbox
 //   blocks: [[block key, count], ...]  goes in the backpack
 
-const MAIN_REALMS = ['northpole', 'journey', 'newyork', 'overworld'];
+const MAIN_REALMS = ['northpole', 'journey', 'newyork'];
 
 const QUESTS = [
   { id: 'walk', icon: '🥾', name: 'Fresh Tracks', desc: 'Walk 250 blocks.', goal: 250,
@@ -18,7 +18,7 @@ const QUESTS = [
     progress: s => s.placed, blocks: [['xmas_lights', 24], ['star', 1]] },
   { id: 'sleep', icon: '🛏️', name: 'Sweet Dreams', desc: 'Sleep in a bed.', goal: 1,
     progress: s => s.slept, food: [['cookie', 1], ['milk', 1]] },
-  { id: 'realms', icon: '🌀', name: 'Portal Hopper', desc: 'Visit all 4 main realms.', goal: MAIN_REALMS.length,
+  { id: 'realms', icon: '🌀', name: 'Portal Hopper', desc: 'Visit all 3 main realms.', goal: MAIN_REALMS.length,
     progress: s => s.visited.filter(r => MAIN_REALMS.includes(r)).length, blocks: [['peppermint', 20], ['blue_ice', 20]] },
   { id: 'skate', icon: '⛸️', name: 'Ice Breaker', desc: 'Skate 150 blocks on any ice.', goal: 150,
     progress: s => s.skated, blocks: [['rink_ice', 32]] },
@@ -69,7 +69,7 @@ const Quests = {
       walked: num(s.walked), skated: num(s.skated), topSkate: num(s.topSkate), mined: num(s.mined), placed: num(s.placed),
       slept: num(s.slept), cooked: num(s.cooked), tricks: num(s.tricks), bestCombo: num(s.bestCombo),
       sledRuns: num(s.sledRuns), sledBest: num(s.sledBest), heists: num(s.heists), pet: num(s.pet) ? 1 : 0,
-      hops: num(s.hops), dashRuns: num(s.dashRuns), dashBest: num(s.dashBest), fireflies: num(s.fireflies),
+      hops: num(s.hops), dashRuns: num(s.dashRuns), dashBest: num(s.dashBest), fireflies: num(s.fireflies), coins: Math.floor(num(s.coins)),
       talked: list(s.talked), visited: list(s.visited),
     };
     this.done = new Set(list(q.done).filter(id => QUESTS.some(x => x.id === id)));
@@ -135,6 +135,8 @@ const Quests = {
   },
 
   renderHud() {
+    const coins = `🪙 ${this.stats.coins}`, wallet = $('#coinHud');
+    if (wallet.textContent !== coins) wallet.textContent = coins;
     const q = this.current();
     const text = q
       ? `${q.icon} ${q.name} (${Math.min(q.goal, Math.floor(q.progress(this.stats)))}/${q.goal})\n${q.desc}`

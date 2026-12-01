@@ -141,6 +141,12 @@ const Adventure = {
     return obj;
   },
 
+  // Coins from any challenge go into the wallet, to spend at the cocoa stand
+  earn(n) {
+    Quests.add('coins', n);
+    Quests.renderHud();
+  },
+
   // End the current activity and clean up
   stop(message) {
     const mode = this.mode, run = this.run;
@@ -260,8 +266,10 @@ const Adventure = {
     const s = Quests.stats, time = Math.round(run.clock * 10) / 10, best = !s.sledBest || time < s.sledBest;
     s.sledRuns++;
     if (best) s.sledBest = time;
+    const pay = best ? 8 : 5;
     addFood('candy_cane');
-    this.stop(`🏁 You finished in ${time.toFixed(1)}s!${best ? ' A new best time!' : ` Your best is ${s.sledBest.toFixed(1)}s.`}\nYou won a candy cane.`);
+    this.earn(pay);
+    this.stop(`🏁 You finished in ${time.toFixed(1)}s!${best ? ' A new best time!' : ` Your best is ${s.sledBest.toFixed(1)}s.`}\nYou won a candy cane and 🪙 ${pay} coins.`);
     Sound.play('quest');
     saveWorld(true);
   },
@@ -336,9 +344,10 @@ const Adventure = {
     s.heists++;
     if (first) s.pet = 1;
     addFood('candy', 3); addFood('chocolate', 1);
+    this.earn(8);
     this.stop(first
-      ? '🦝 You caught Pepper, and made a friend! Pepper will follow you everywhere now.\nTo send Pepper home or call Pepper back, talk to Pepper (R).'
-      : '🦝 You caught Pepper! Pepper shares some candy and chocolate with you.');
+      ? '🦝 You caught Pepper, and made a friend! Pepper will follow you everywhere now. You also won 🪙 8 coins.\nTo send Pepper home or call Pepper back, talk to Pepper (R).'
+      : '🦝 You caught Pepper! Pepper shares some candy and chocolate with you, and you won 🪙 8 coins.');
     Sound.play('quest');
     saveWorld(true);
   },
@@ -360,13 +369,14 @@ const Adventure = {
       if (npc.talkTimer > 0) return { moving: false, yaw };
       const far = d > 16 || Math.abs(player.pos.y - npc.pos.y) > 5;
       if ((far || stuck > 1.5) && player.onGround && !player.flying && !this.mode) {
-        npc.pos.copy(player.pos); // catch up by appearing right beside the player
-        for (const [ox, oz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          if (npc.blocked(world, player.pos.x + ox, player.pos.y, player.pos.z + oz)) continue;
-          npc.pos.x += ox; npc.pos.z += oz;
-          break;
+        // Catch up by appearing beside the player, but only on solid ground (not over water)
+        const q = player.pos;
+        const spot = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]].find(([ox, oz]) =>
+          canStand(world, Math.floor(q.x + ox), Math.floor(q.y + 0.01), Math.floor(q.z + oz)));
+        if (spot) {
+          npc.pos.set(q.x + spot[0], q.y, q.z + spot[1]);
+          stuck = 0;
         }
-        stuck = 0;
         return { moving: false, yaw };
       }
       if (d < 2.6 || far) return { moving: false, yaw };
@@ -471,7 +481,8 @@ const Adventure = {
         this.crossing = false;
         Quests.add('hops');
         addFood('candy', 2);
-        toast('🍬 You made it across the wobbly gumdrops! You won 2 candies.', 3500);
+        this.earn(6);
+        toast('🍬 You made it across the wobbly gumdrops! You won 2 candies and 🪙 6 coins.', 3500);
         Sound.play('quest');
         saveWorld(true);
       }
@@ -547,7 +558,8 @@ const Adventure = {
     s.dashRuns++;
     if (best) s.dashBest = got;
     addFood(got >= 10 ? 'chocolate' : 'candy');
-    this.stop(`🏁 You made it with ${got} of ${DASH_COINS} coins!${best ? ' A new best!' : ` Your best is ${s.dashBest}.`}\nYou won a treat.`);
+    this.earn(got);
+    this.stop(`🏁 You made it with ${got} of ${DASH_COINS} coins!${best ? ' A new best!' : ` Your best is ${s.dashBest}.`}\nYou won a treat${got ? ', and the coins are in your wallet' : ''}.`);
     Sound.play('quest');
     saveWorld(true);
   },

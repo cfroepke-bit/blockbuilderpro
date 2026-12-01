@@ -430,7 +430,6 @@ const PORTAL_COLORS = {
   portal_northpole: [[220, 40, 60], [250, 240, 240]],
   portal_journey: [[240, 110, 170], [110, 220, 140]],
   portal_newyork: [[250, 200, 40], [255, 245, 200]],
-  portal_overworld: [[90, 160, 250], [210, 240, 255]],
 };
 
 TEXTURES.push(
