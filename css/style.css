@@ -122,7 +122,7 @@ input[type=range] { width: 100%; }
 
 /* ---------- Controls key ---------- */
 #keyhelp { position: fixed; z-index: 12; right: 10px; top: 10px; background: rgba(10, 16, 14, .72); border: 2px solid rgba(214, 40, 56, .6);
-  border-radius: 8px; padding: 6px 10px 6px; font-size: 12.5px; pointer-events: auto; max-width: 260px; }
+  border-radius: 8px; padding: 6px 10px 6px; font-size: 12.5px; pointer-events: auto; max-width: 300px; }
 #keyhelp .kh-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #ffd75e; margin-bottom: 3px; }
 #keyhelp table { border-collapse: collapse; }
 #keyhelp td { padding: 1px 8px 1px 0; white-space: nowrap; }
@@ -238,3 +238,27 @@ input[type=range] { width: 100%; }
 #bigMap { cursor: grab; max-width: 100%; height: auto; }
 #bigMap.dragging { cursor: grabbing; }
 .mapPanel .row button { margin: 2px; }
+
+/* ---------- Quests and skating ---------- */
+#questHud { position: absolute; left: 10px; top: 312px; max-width: 230px; text-align: left; padding: 6px 10px; pointer-events: auto;
+  background: rgba(10,16,14,.75); border: 1px solid rgba(255,215,94,.5); border-radius: 10px; font-size: 13px; line-height: 1.35; }
+#questHud:hover { background: rgba(40,52,46,.9); }
+#questText { display: block; white-space: pre-line; font-weight: 600; }
+#skateHud { position: absolute; left: 50%; bottom: 206px; transform: translateX(-50%); background: rgba(30,90,140,.75);
+  padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#questDone { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); max-width: 90vw; text-align: center; white-space: pre-line;
+  background: rgba(24,62,42,.95); border: 2px solid #ffd75e; border-radius: 12px; padding: 12px 22px; font-size: 18px; font-weight: 700;
+  line-height: 1.5; opacity: 0; transition: opacity .3s; }
+#questDone.show { opacity: 1; }
+#questList { display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
+.quest { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.08);
+  border-radius: 8px; padding: 8px 12px; }
+.quest.done { border-color: #4ca546; background: rgba(76,165,70,.12); }
+.qinfo { flex: 1; min-width: 0; }
+.qname { font-weight: 700; }
+.qdesc, .qreward { font-size: 13px; opacity: .85; margin-top: 2px; }
+.qreward { color: #ffd75e; }
+.qbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 6px; }
+.qbar div { height: 100%; background: #4ca546; }
+.qside { width: 110px; flex: none; text-align: center; font-size: 14px; }
+.qside button { margin-top: 5px; padding: 5px 8px; font-size: 13px; }

@@ -18,6 +18,16 @@ Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an inst
 | Middle click | Pick the block you're aiming at |
 | 1–9 / mouse wheel | Choose hotbar slot |
 | E | Block menu |
+| R | Talk, or use the bed, stove or mail cart next to you |
+| X | Eat a snack |
+| B | Backpack and lunchbox |
+| M | Realm map (drag to move, wheel to zoom, double-click to drop a marker) |
+| J | Quest list |
+| N | Sound on / off |
+| V, + / − | Switch view, zoom |
+| Tab | Free cursor / mouse look |
+| Q / Z | Look up / down |
+| T | Day / night |
 | C | Christmas collection |
 | F3 | Debug info |
 | Esc | Pause menu: save, export, settings, quit |
@@ -48,7 +58,12 @@ Breaking the frame closes the portal.
 
 - **119 block types**, each with a texture drawn by code. Christmas blocks include presents, string lights, ornaments, gumdrops, gingerbread and a star. New York blocks include asphalt, lit windows, neon, taxi yellow and rink ice.
 - **Day and night:** a 20-minute cycle with snowfall, and the northern lights over the North Pole and the Winter Wilds at night.
-- **Collectibles:** 26 to find, such as the World's Best Cup of Coffee and spaghetti with maple syrup. Track them on the Collection screen (C).
+- **Quests:** 12 goals with food and block rewards. Progress is saved with each world.
+- **Ice skating:** any ice block is slippery. Hold Shift to go faster, and press the opposite way to brake.
+- **Sound and music:** footsteps that change with the ground, city and wind sounds, skating sounds, and original generated music for each realm. Volume controls are in the Esc menu.
+- **Everyday life:** energy, food, cooking, sleeping in beds, and a mailroom sorting game.
+- **Interiors:** walk through doors in New York to enter the apartment and the mailroom.
+- **Collectibles:** hidden treasures to find, such as the World's Best Cup of Coffee and spaghetti with maple syrup. Track them on the Collection screen (C).
 - **Saving:** worlds save automatically to the browser. Each realm keeps its own building edits. You can export a world to a file and import it again. Worlds saved before this update open in the Winter Wilds.
 
 ## Code layout
@@ -68,5 +83,10 @@ Breaking the frame closes the portal.
 | `js/npc.js` | Character models, wandering and dialog |
 | `js/props.js` | Signs, collectibles and snowfall |
 | `js/sky.js` | Day/night cycle, sun, moon, stars, clouds and the northern lights |
+| `js/realms/interiors.js` | The apartment and mailroom interiors |
+| `js/map.js` | Minimap and full map |
+| `js/life.js` | Talking, food, energy, sleeping, cooking and mail sorting |
+| `js/quests.js` | Quest list, progress and rewards |
+| `js/sound.js` | Sound effects, ambience and generated music |
 | `js/storage.js` | Save, load, export and import |
 | `js/game.js` | Rendering, realms and portals, input, menus, HUD and the main loop |

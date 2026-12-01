@@ -66,6 +66,9 @@ const CONTROLS_HTML = `
 <tr><td>B</td><td>Backpack (your mined blocks and treasures)</td></tr>
 <tr><td>C</td><td>Christmas collection</td></tr>
 <tr><td>M</td><td>Realm map: drag to move it, wheel to zoom, double-click to drop a 📍 marker</td></tr>
+<tr><td>J</td><td>Quest list: see goals and rewards, and choose one to track</td></tr>
+<tr><td>N</td><td>Sound on / off</td></tr>
+<tr><td>On ice</td><td>Skate! You keep gliding after you let go. Hold Shift to go faster, steer early, and press the opposite way to brake</td></tr>
 <tr><td>H</td><td>Show / hide the controls key</td></tr>
 <tr><td>F3</td><td>Debug info</td></tr>
 <tr><td>Esc</td><td>Pause / save</td></tr>
@@ -161,8 +164,9 @@ function updateCamera(eye, dt) {
     b.root.position.set(p.pos.x, p.pos.y, p.pos.z);
     b.root.rotation.y = p.yaw + Math.PI;
     const speed = Math.hypot(p.vel.x, p.vel.z);
-    G.buddyWalk += dt * speed * 2.2;
-    const sw = Math.sin(G.buddyWalk) * Math.min(1, speed / 4) * 0.7;
+    // Long, slow strides on the ice
+    G.buddyWalk += dt * speed * (p.skating ? 0.6 : 2.2);
+    const sw = Math.sin(G.buddyWalk) * Math.min(1, speed / 4) * (p.skating ? 0.45 : 0.7);
     const P = b.parts;
     P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8;
   }
@@ -211,8 +215,8 @@ function toast(msg, ms = 2200) {
 }
 
 function showScreen(id) {
-  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack']) $(s).classList.toggle('hidden', s !== id);
-  $('#hud').classList.toggle('hidden', !(id === null || id === '#inventory' || id === '#pause' || id === '#collection' || id === '#mapScreen' || id === '#backpack'));
+  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack', '#quests']) $(s).classList.toggle('hidden', s !== id);
+  $('#hud').classList.toggle('hidden', !(id === null || id === '#inventory' || id === '#pause' || id === '#collection' || id === '#mapScreen' || id === '#backpack' || id === '#quests'));
 }
 
 function renderMap() {
@@ -431,6 +435,7 @@ function startWorld(meta, payload) {
   }
   G.welcome = !payload;
   initLife(payload);
+  Quests.init(payload);
   renderHotbar();
   enterRealm(realm, pstate);
 }
@@ -449,6 +454,7 @@ function enterRealm(id, pstate) {
   G.world.onMeshed = c => MapView.addChunk(id, c);
   const p = G.player;
   p.vel.set(0, 0, 0);
+  p.skating = false;
   if (pstate) {
     p.pos.set(pstate.x || 0, pstate.y || 80, pstate.z || 0);
     p.yaw = pstate.yaw || 0; p.pitch = pstate.pitch || 0; p.flying = !!pstate.flying;
@@ -475,6 +481,7 @@ function finishLoading() {
   const p = G.player, w = G.world;
   let guard = 0;
   while (p.collides(w) && guard++ < WH) p.pos.y += 1;
+  Quests.addUnique('visited', G.realm);
   saveWorld(true);
   realmTitle(REALMS[G.realm].name);
   if (G.welcome) {
@@ -487,6 +494,7 @@ function finishLoading() {
 }
 
 function travel(dest, arrive) {
+  Sound.play('travel');
   saveWorld(true);
   const p = G.player;
   enterRealm(dest, arrive ? { x: arrive.x, y: arrive.y, z: arrive.z, yaw: arrive.yaw, pitch: p.pitch, flying: false } : null);
@@ -513,6 +521,7 @@ function savePayload() {
     energy: Math.round(G.energy * 10) / 10,
     mailSorted: G.mail.sorted,
     waypoint: G.waypoint,
+    quests: Quests.save(),
   };
 }
 
@@ -790,6 +799,7 @@ function bindUI() {
   $('#keyhelpTab').onclick = toggleKeyHelp;
   applyKeyHelp();
   MapNav.bind();
+  Sound.bind();
   $('#cookAll').onclick = () => Cook.all();
   $('#cookEat').onclick = () => Cook.eat();
   $('#cookPack').onclick = () => Cook.pack();
@@ -820,6 +830,13 @@ function bindUI() {
   $('#btnResume').onclick = resume;
   $('#btnSave').onclick = () => saveWorld(false);
   $('#btnCollection').onclick = () => { renderCollection(); G.state = 'collection-paused'; showScreen('#collection'); };
+  $('#btnQuests').onclick = () => { Quests.render(); G.state = 'quests-paused'; showScreen('#quests'); };
+  $('#questHud').onclick = () => {
+    $('#questHud').blur(); // so Space jumps instead of pressing this button again
+    if (G.state === 'playing') openOverlay('quests', '#quests', () => Quests.render());
+    else if (G.state === 'paused') $('#btnQuests').onclick();
+  };
+  $('#btnQuestClose').onclick = () => { if (G.state === 'quests-paused') openPause(); else closeOverlay(); };
   const openMapFromPause = () => { renderMap(); G.state = 'map-paused'; showScreen('#mapScreen'); };
   $('#btnMap').onclick = openMapFromPause;
   const openBackpack = () => {
@@ -935,6 +952,13 @@ function bindInput() {
       if (e.code === 'KeyB' || e.code === 'Escape') { e.preventDefault(); openPause(); }
       return;
     }
+    if (G.state === 'quests' || G.state === 'quests-paused') {
+      if (e.code === 'KeyJ' || e.code === 'Escape') {
+        e.preventDefault();
+        if (G.state === 'quests-paused') openPause(); else closeOverlay();
+      }
+      return;
+    }
     if (G.state === 'talk') {
       e.preventDefault();
       if (e.repeat) return;
@@ -969,6 +993,8 @@ function bindInput() {
     else if (e.code === 'KeyC') openOverlay('collection', '#collection', renderCollection);
     else if (e.code === 'KeyB') openOverlay('backpack', '#backpack', renderBackpack);
     else if (e.code === 'KeyM') openOverlay('map', '#mapScreen', renderMap);
+    else if (e.code === 'KeyJ') openOverlay('quests', '#quests', () => Quests.render());
+    else if (e.code === 'KeyN' && !e.repeat) Sound.toggleMute();
     else if (e.code === 'KeyV' && !e.repeat) setCamMode((G.camMode + 1) % 3);
     else if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomStep(1);
     else if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomStep(-1);
@@ -1127,6 +1153,8 @@ function breakBlock(hit) {
   G.world.setBlock(hit.x, hit.y, hit.z, fill);
   if (PORTAL[hit.id] || FRAME_REALM[hit.id]) collapsePortal(hit.x, hit.y, hit.z);
   addToBackpack(hit.id, 1);
+  Quests.add('mined');
+  Sound.play('break');
 }
 
 function placeBlock(hit) {
@@ -1147,6 +1175,8 @@ function placeBlock(hit) {
     if (have === 1) G.backpack.delete(id); else G.backpack.set(id, have - 1);
   }
   G.world.setBlock(x, y, z, id);
+  Quests.add('placed');
+  Sound.play('place');
   if (G.settings.survival) renderHotbar();
 }
 
@@ -1362,6 +1392,7 @@ function frame(now) {
   if (G.fpsAcc >= 0.5) { G.fps = Math.round(G.fpsN / G.fpsAcc); G.fpsAcc = 0; G.fpsN = 0; }
 
   const w = G.world, p = G.player, cam = G.camera;
+  Sound.update(dt);
   if (w) {
     const realmSky = REALMS[G.realm].sky;
     if (G.state === 'loading') {
@@ -1388,9 +1419,11 @@ function frame(now) {
         if (wasFlying && !p.flying) toast('Landed — flying off', 1000);
         interact(dt);
         updateEnergy(dt);
+        Quests.update(dt);
         const got = G.props.update(dt, G.sky.daylight, p);
         if (got) {
           G.collected.add(got.id);
+          Sound.play('treasure');
           const n = G.inst.collectibles.filter(c => G.collected.has(c.id)).length;
           toast(`${got.emoji}  Found: ${got.name}!  (${n}/${G.inst.collectibles.length} in ${REALMS[G.realm].name})\n${got.desc}`, 4500);
           saveWorld(true);

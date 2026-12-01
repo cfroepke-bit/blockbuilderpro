@@ -132,6 +132,7 @@ function sleepInBed() {
       G.time = 0.27; // sunrise
     }
     G.energy = 100; G.lowWarned = 0;
+    Quests.add('slept');
     renderEnergy();
   }, 1200);
   setTimeout(() => fx.classList.remove('show'), 2800);
@@ -220,6 +221,7 @@ const Talk = {
     G.mouse.left = G.mouse.right = false;
     if (document.pointerLockElement) document.exitPointerLock();
     G.talkNpc = npc;
+    Quests.addUnique('talked', G.realm + ':' + G.npcs.list.indexOf(npc));
     npc.talkTimer = 9999;
     $('#talkPrompt').classList.remove('show');
     this.show(null, npc.nextLine());
@@ -370,6 +372,7 @@ const Cook = {
   eat() {
     const n = this.picked.size;
     const names = TOPPINGS.filter(t => this.picked.has(t.key)).map(t => t.name.toLowerCase());
+    if (n >= 4) Quests.add('cooked');
     G.energy = Math.min(100, G.energy + 40 + n * 7);
     G.lowWarned = 0;
     if (n) G.rush = Math.max(G.rush, 10 + n * 5);
@@ -382,6 +385,7 @@ const Cook = {
   },
   pack() {
     const n = this.picked.size;
+    if (n >= 4) Quests.add('cooked');
     const key = n >= 5 ? 'spaghetti_works' : 'spaghetti';
     addFood(key);
     this.close();

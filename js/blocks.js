@@ -172,6 +172,7 @@ defBlock(129, 'wallpaper', 'Apartment Wallpaper', NY);
 defBlock(130, 'kitchen_tile', 'Kitchen Tile', NY);
 
 // Which frame block opens a portal to which realm
+const SLIPPERY = { [B.ice]: true, [B.blue_ice]: true, [B.rink_ice]: true }; // blocks you skate on
 const FRAME_REALM = { [B.peppermint]: 'northpole', [B.candy_cane_block]: 'journey', [B.taxi_yellow]: 'newyork', [B.blue_ice]: 'overworld' };
 const REALM_PORTAL = { northpole: B.portal_northpole, journey: B.portal_journey, newyork: B.portal_newyork, overworld: B.portal_overworld };
 const REALM_FRAME = { northpole: B.peppermint, journey: B.candy_cane_block, newyork: B.taxi_yellow, overworld: B.blue_ice };

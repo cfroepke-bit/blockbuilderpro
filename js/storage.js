@@ -60,7 +60,7 @@ const Storage = {
   },
 
   loadSettings() {
-    const def = { renderDist: 6, sensitivity: 1, fov: 75 };
+    const def = { renderDist: 6, sensitivity: 1, fov: 75, musicVol: 0.5, fxVol: 0.7, muted: false };
     try { return Object.assign(def, JSON.parse(localStorage.getItem(this.SETTINGS)) || {}); } catch (e) { return def; }
   },
 

@@ -40,6 +40,8 @@
         <tr><td>E</td><td>All blocks</td></tr>
         <tr><td>C</td><td>Collection</td></tr>
         <tr><td>M</td><td>Map</td></tr>
+        <tr><td>J</td><td>Quests</td></tr>
+        <tr><td>N</td><td>Sound on / off</td></tr>
         <tr><td>T</td><td>Day / night</td></tr>
         <tr><td>Esc</td><td>Pause / save</td></tr>
       </table>
@@ -68,6 +70,9 @@
     </div>
     <div id="wayHud" class="hidden"></div>
     <div id="mailHud" class="hidden"></div>
+    <button id="questHud" title="Quest list (J)"><span id="questText"></span><span class="mmHint">J: all quests</span></button>
+    <div id="skateHud" class="hidden"></div>
+    <div id="questDone"></div>
     <div id="energy" title="Buddy's energy — eat (X) or sleep in a bed to refill"><span class="eic">⚡</span><div class="ebar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
     <div id="rush" class="hidden"></div>
     <div id="dialog"><div id="dialogName"></div><div id="dialogText"></div></div>
@@ -121,6 +126,7 @@
       <h2 id="pauseTitle">Paused</h2>
       <button id="btnResume" class="primary">Resume</button>
       <button id="btnBackpack">🎒 Backpack</button>
+      <button id="btnQuests">📜 Quests</button>
       <button id="btnMap">🗺️ Map</button>
       <button id="btnCollection">🎁 Christmas collection</button>
       <button id="btnSave">Save world</button>
@@ -134,6 +140,11 @@
             <option value="day">☀️ Always day</option>
             <option value="night">🌙 Always night</option>
           </select></label>
+        <label class="check"><input type="checkbox" id="setMute"> Mute all sound (N)</label>
+        <label>Music volume <span id="musicVal"></span>
+          <input type="range" id="setMusic" min="0" max="1" step="0.05"></label>
+        <label>Sound effects volume <span id="fxVal"></span>
+          <input type="range" id="setFx" min="0" max="1" step="0.05"></label>
         <label>Render distance <span id="rdVal"></span>
           <input type="range" id="setRender" min="2" max="12" step="1"></label>
         <label>Mouse sensitivity <span id="sensVal"></span>
@@ -185,6 +196,15 @@
     </div>
   </div>
 
+  <div id="quests" class="screen hidden">
+    <div class="panel">
+      <h2 id="questTitle">📜 Quests</h2>
+      <p class="hint">You can finish quests in any order, and rewards are added automatically. Click <b>Track</b> to show one on screen. Press <b>J</b> to close.</p>
+      <div id="questList"></div>
+      <div class="row center"><button id="btnQuestClose" class="primary">Close</button></div>
+    </div>
+  </div>
+
   <div id="mapScreen" class="screen hidden">
     <div class="panel mapPanel">
       <h2 id="mapTitle">Map</h2>
@@ -218,6 +238,8 @@
   <script src="js/npc.js"></script>
   <script src="js/map.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/quests.js"></script>
   <script src="js/life.js"></script>
   <script src="js/game.js"></script>
 </body>

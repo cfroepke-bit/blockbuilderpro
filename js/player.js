@@ -16,6 +16,7 @@ class Player {
     this.sprinting = false;
     this.speedMul = 1;  // sugar rush / tiredness
     this.tired = false;
+    this.skating = false; // gliding on ice
   }
 
   eye() { return new THREE.Vector3(this.pos.x, this.pos.y + EYE, this.pos.z); }
@@ -60,6 +61,18 @@ class Player {
     return true;
   }
 
+  // The solid block under the player's feet (0 if there isn't one)
+  groundBlock(world) {
+    const p = this.pos, y = Math.floor(p.y - 0.05);
+    const mid = world.getBlock(Math.floor(p.x), y, Math.floor(p.z));
+    if (SOLID[mid]) return mid;
+    for (const ox of [-PW, PW]) for (const oz of [-PW, PW]) {
+      const id = world.getBlock(Math.floor(p.x + ox), y, Math.floor(p.z + oz));
+      if (SOLID[id]) return id;
+    }
+    return 0;
+  }
+
   update(dt, input, world) {
     const p = this.pos, v = this.vel;
     const fx = Math.floor(p.x), fz = Math.floor(p.z);
@@ -73,8 +86,11 @@ class Player {
     if (len > 0) { wx /= len; wz /= len; }
 
     this.sprinting = input.sprint && input.fwd > 0 && !this.flying && !this.inWater && !this.tired;
-    let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.sprinting ? 6.2 : 4.3) * this.speedMul;
-    const accel = (this.onGround || this.flying || this.inWater) ? 14 : 3.5;
+    // On ice you build up speed slowly and keep gliding; a jump from the ice keeps its momentum
+    if (this.flying || this.inWater) this.skating = false;
+    else if (this.onGround) this.skating = !!SLIPPERY[this.groundBlock(world)];
+    let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.skating ? (this.sprinting ? 9.5 : 7) : this.sprinting ? 6.2 : 4.3) * this.speedMul;
+    const accel = this.skating ? (!this.onGround ? 0.2 : len > 0 ? 1.5 : 0.45) : (this.onGround || this.flying || this.inWater) ? 14 : 3.5;
     const k = Math.min(1, accel * dt);
     v.x += (wx * speed - v.x) * k;
     v.z += (wz * speed - v.z) * k;
