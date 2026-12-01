@@ -11,26 +11,89 @@
 
   <div id="hud" class="hidden">
     <div id="underwater"></div>
+    <div id="portalfx"></div>
     <div id="crosshair"></div>
+    <div id="minimap" title="Map (M)"><canvas id="minimapCanvas" width="170" height="170"></canvas><div id="minimapLabel"></div><div class="mmHint">M — full map</div></div>
     <div id="debug" class="hidden"></div>
     <div id="modeflag"></div>
+    <div id="keyhelp">
+      <div class="kh-head">Controls <button id="khClose" title="Hide (H)">×</button></div>
+      <table>
+        <tr><td>WASD / ↑↓</td><td>Move</td></tr>
+        <tr><td>← →</td><td>Turn camera</td></tr>
+        <tr><td>Q / Z</td><td>Look up / down</td></tr>
+        <tr><td>Mouse</td><td>Point &amp; click</td></tr>
+        <tr><td>Right-drag</td><td>Look around (up &amp; down too)</td></tr>
+        <tr><td>Tab</td><td>Free cursor / mouse look</td></tr>
+        <tr><td>Space</td><td>Jump / swim</td></tr>
+        <tr><td>Shift</td><td>Sprint</td></tr>
+        <tr><td>Space ×2 / F</td><td>Fly on / off</td></tr>
+        <tr><td>V</td><td>1st / 3rd person view</td></tr>
+        <tr><td>+ / −</td><td>Zoom in / out</td></tr>
+        <tr><td>Hold left click</td><td>Mine block</td></tr>
+        <tr><td>Right click</td><td>Place / talk / sleep in bed</td></tr>
+        <tr><td>R</td><td>Talk / use bed, stove, mail</td></tr>
+        <tr><td>X</td><td>Eat a snack</td></tr>
+        <tr><td>Middle click</td><td>Copy aimed block</td></tr>
+        <tr><td>1–9 / wheel</td><td>Choose block</td></tr>
+        <tr><td>B</td><td>Backpack</td></tr>
+        <tr><td>E</td><td>All blocks</td></tr>
+        <tr><td>C</td><td>Collection</td></tr>
+        <tr><td>M</td><td>Map</td></tr>
+        <tr><td>T</td><td>Day / night</td></tr>
+        <tr><td>Esc</td><td>Pause / save</td></tr>
+      </table>
+      <div class="kh-foot">Press <b>H</b> to hide</div>
+    </div>
+    <button id="keyhelpTab" class="hidden">⌨ Controls (H)</button>
+    <div id="realmTitle"></div>
+    <div id="talkPrompt"></div>
+    <div id="talkBox">
+      <div id="tbName"></div>
+      <div id="tbBuddy"></div>
+      <div id="tbText"></div>
+      <div id="tbChoices"></div>
+    </div>
+    <div id="cookBox">
+      <div class="ckHead">🍝 Buddy's Spaghetti Bar</div>
+      <div id="cookPlate">🍝</div>
+      <div id="cookInfo"></div>
+      <div id="cookToppings"></div>
+      <div class="ckRow">
+        <button id="cookAll">A — Add EVERYTHING</button>
+        <button id="cookEat" class="primary">Enter — Eat it now!</button>
+        <button id="cookPack">P — Pack in lunchbox</button>
+        <button id="cookClose">Esc — Close</button>
+      </div>
+    </div>
+    <div id="wayHud" class="hidden"></div>
+    <div id="mailHud" class="hidden"></div>
+    <div id="energy" title="Buddy's energy — eat (X) or sleep in a bed to refill"><span class="eic">⚡</span><div class="ebar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
+    <div id="rush" class="hidden"></div>
+    <div id="dialog"><div id="dialogName"></div><div id="dialogText"></div></div>
     <div id="blockname"></div>
     <div id="hotbar"></div>
+    <button id="bpButton" title="Backpack (B)">🎒</button>
+    <button id="lunchBtn" title="Lunchbox — press X to eat a snack">🍱<span class="cnt">0</span></button>
+    <div id="pickup"></div>
+    <div id="mineRing"></div>
   </div>
 
   <div id="toast"></div>
+  <div id="sleepFx"><div id="sleepText">💤 Zzz</div></div>
 
   <div id="loading" class="screen hidden">
     <div class="panel narrow">
-      <h2>Generating world…</h2>
+      <h2 id="loadTitle">Generating world…</h2>
       <div class="bar"><div id="loadbar"></div></div>
     </div>
   </div>
 
   <div id="menu" class="screen">
+    <div class="snowfall" aria-hidden="true"></div>
     <div class="panel">
       <h1 class="logo">Block Builder Pro</h1>
-      <p class="sub">Dig, build and explore an endless block world.</p>
+      <p class="sub">🎄 Buddy's Christmas Journey — from the North Pole, through the Candy Cane Forest, all the way to New York City.</p>
 
       <h2>Your worlds</h2>
       <div id="worldList"></div>
@@ -57,10 +120,20 @@
     <div class="panel narrow">
       <h2 id="pauseTitle">Paused</h2>
       <button id="btnResume" class="primary">Resume</button>
+      <button id="btnBackpack">🎒 Backpack</button>
+      <button id="btnMap">🗺️ Map</button>
+      <button id="btnCollection">🎁 Christmas collection</button>
       <button id="btnSave">Save world</button>
       <button id="btnExport">Export world file</button>
       <button id="btnQuit">Save &amp; quit to title</button>
       <div class="settings">
+        <label class="check"><input type="checkbox" id="setFree"> Free cursor (Roblox-style) — click on things, right-drag to look</label>
+        <label>Time of day
+          <select id="setTime">
+            <option value="cycle">🌗 Day &amp; night cycle</option>
+            <option value="day">☀️ Always day</option>
+            <option value="night">🌙 Always night</option>
+          </select></label>
         <label>Render distance <span id="rdVal"></span>
           <input type="range" id="setRender" min="2" max="12" step="1"></label>
         <label>Mouse sensitivity <span id="sensVal"></span>
@@ -85,16 +158,67 @@
     </div>
   </div>
 
+  <div id="collection" class="screen hidden">
+    <div class="panel">
+      <h2 id="collTitle">Buddy's Christmas Collection</h2>
+      <p class="hint">Hidden treasures from the movie are scattered through every realm. Walk into one to collect it. Press <b>C</b> to close.</p>
+      <div id="collList"></div>
+      <div class="row center"><button id="btnCollClose" class="primary">Close</button></div>
+    </div>
+  </div>
+
+  <div id="backpack" class="screen hidden">
+    <div class="panel">
+      <h2>🎒 Buddy's Backpack</h2>
+      <p class="hint">Every block you mine goes in here. Click an item to put it in the highlighted hotbar slot. Press <b>B</b> to close.</p>
+      <div id="bpGrid"></div>
+      <div id="bpName">&nbsp;</div>
+      <h3>Hotbar</h3>
+      <div id="bpHotbar"></div>
+      <h3>🍱 Lunchbox <span id="bpEnergy"></span></h3>
+      <div id="bpFood"></div>
+      <h3>Treasures found</h3>
+      <div id="bpTreasures"></div>
+      <label class="check bpcheck"><input type="checkbox" id="setEnergy"> Energy meter — walking makes Buddy tired; eat or sleep to refill</label>
+      <label class="check bpcheck"><input type="checkbox" id="setSurvival"> Survival building — placing a block uses one from your backpack</label>
+      <div class="row center"><button id="btnBpClose" class="primary">Close</button></div>
+    </div>
+  </div>
+
+  <div id="mapScreen" class="screen hidden">
+    <div class="panel mapPanel">
+      <h2 id="mapTitle">Map</h2>
+      <canvas id="bigMap" width="880" height="520"></canvas>
+      <p class="hint"><b>Drag</b> the map (or WASD / arrows) to move it · <b>wheel</b> or +/− to zoom · <b>double-click</b> to drop a 📍 marker you can follow · <b>Space</b> centers on you. The gold ★ is you.</p>
+      <div class="row center">
+        <button id="mapZoomIn">＋ Zoom in</button><button id="mapZoomOut">− Zoom out</button>
+        <button id="mapCenter">★ Find me</button><button id="mapClearPin">Remove 📍 (X)</button>
+        <button id="btnMapClose" class="primary">Close (M)</button>
+      </div>
+    </div>
+  </div>
+
   <script src="lib/three.min.js"></script>
   <script src="js/noise.js"></script>
   <script src="js/textures.js"></script>
+  <script src="js/textures_xmas.js"></script>
   <script src="js/blocks.js"></script>
   <script src="js/worldgen.js"></script>
   <script src="js/mesher.js"></script>
   <script src="js/world.js"></script>
   <script src="js/player.js"></script>
   <script src="js/sky.js"></script>
+  <script src="js/realms/blueprint.js"></script>
+  <script src="js/realms/realms.js"></script>
+  <script src="js/realms/northpole.js"></script>
+  <script src="js/realms/journey.js"></script>
+  <script src="js/realms/newyork.js"></script>
+  <script src="js/realms/interiors.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/npc.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/life.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-# Block Builder Pro
+# Block Builder Pro: Buddy's Christmas Journey
 
-A voxel sandbox you play in the browser. Explore an endless, procedurally generated world, dig into it, and build on it.
+A voxel sandbox you play in the browser, themed on the movie *Elf*. You play as Buddy. Travel by portal between four realms, dig and build anywhere, talk to characters from the movie, and find hidden collectibles.
 
 ## How to play
 
-Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an install step. Three.js is bundled in `lib/`, so the game also works offline.
+Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an install step, and the game works offline.
 
 | Key | Action |
 | --- | --- |
@@ -14,34 +14,59 @@ Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an inst
 | Shift | Sprint / fly down |
 | F | Toggle flying |
 | Left click | Mine a block (hold to keep mining) |
-| Right click | Place the selected block |
+| Right click | Place a block · talk to a character · ring the Jingle Bell |
 | Middle click | Pick the block you're aiming at |
 | 1–9 / mouse wheel | Choose hotbar slot |
-| E | Block menu (all blocks) |
+| E | Block menu |
+| C | Christmas collection |
 | F3 | Debug info |
 | Esc | Pause menu: save, export, settings, quit |
 
-## Features
+## The realms
 
-- **Terrain:** an endless world of hills, mountains, beaches, oceans, deserts and snowy biomes. A seed generates the same world every time.
-- **Caves:** winding tunnels and large caverns with coal, iron, gold and crystal ore.
-- **Trees:** oak, birch and spruce, plus cacti and pumpkins.
-- **Water:** animated, see-through water. You can swim in it, and it fills holes you dig next to it.
-- **Day and night:** a 20-minute cycle with a sun, moon, stars, drifting clouds and changing sky colours. Lamps light up the area around them.
-- **Blocks:** 52 block types. Each texture is drawn by code, so all the art is original. The set includes glass, tinted glass, ice, wool colours, bricks, planks, ores and metal blocks.
-- **Saving:** worlds save automatically to your browser's local storage. The game saves every minute, when you pause and when you quit. You can also export a world to a `.json` file and import it again on any computer.
+- **The North Pole** (where you start) has Santa's Workshop, with its toy assembly lines, the Etch A Sketch department, the jack-in-the-box testing station and Santa's office. Around it are the elf village, Papa Elf's cabin (with Buddy's too-long bed), the reindeer stables and Santa's sleigh, and a frozen pond with Leon the Snowman, Mr. Narwhal and the baby puffins.
+- **The Journey** follows the seven levels of the Candy Cane Forest, then the Sea of Swirly Twirly Gumdrops (hop across the gumdrops), then the Lincoln Tunnel, which ends at a portal to New York.
+- **New York City** has Central Park (bare winter trees, a frozen pond, the rangers and the crashed sleigh) and a Rockefeller Center-style ice rink with a golden statue and a giant tree. It also has Gimbels with Santaland and Buddy's paper snowflakes, the World's Best Cup of Coffee diner, the Empire State Building with Greenway Press and the mailroom, and the Hobbs family brownstone. The city streets go on forever, with generated buildings, water towers and yellow cabs.
+- **The Winter Wilds** is the original endless world, now mostly snowy.
+
+Past each realm's hand-built centre, the world continues endlessly with generated landmarks.
+
+## Portals
+
+Stand in a swirling portal for a moment to travel. Every realm has pre-built portals. To make your own, build a rectangular frame with an opening at least 2 wide and 3 tall, then right-click the frame with the **Jingle Bell**. The frame block decides where the portal leads:
+
+| Frame block | Destination |
+| --- | --- |
+| Peppermint | The North Pole |
+| Candy Cane | The Journey |
+| Taxi Yellow | New York City |
+| Blue Ice | The Winter Wilds |
+
+Breaking the frame closes the portal.
+
+## Also included
+
+- **119 block types**, each with a texture drawn by code. Christmas blocks include presents, string lights, ornaments, gumdrops, gingerbread and a star. New York blocks include asphalt, lit windows, neon, taxi yellow and rink ice.
+- **Day and night:** a 20-minute cycle with snowfall, and the northern lights over the North Pole and the Winter Wilds at night.
+- **Collectibles:** 26 to find, such as the World's Best Cup of Coffee and spaghetti with maple syrup. Track them on the Collection screen (C).
+- **Saving:** worlds save automatically to the browser. Each realm keeps its own building edits. You can export a world to a file and import it again. Worlds saved before this update open in the Winter Wilds.
 
 ## Code layout
 
 | File | Purpose |
 | --- | --- |
 | `js/noise.js` | Seeded random numbers and simplex noise |
-| `js/textures.js` | Procedural 16×16 textures and the texture atlas |
-| `js/blocks.js` | Block registry (to add a block, add a `defBlock` line and a texture) |
-| `js/worldgen.js` | Terrain, biomes, caves, ores and trees |
-| `js/mesher.js` | Chunk meshing, ambient occlusion, sky light and lamp light |
-| `js/world.js` | Chunk storage, block edits, chunk streaming and ray casting |
+| `js/textures.js`, `js/textures_xmas.js` | Procedural 16×16 textures and the atlas |
+| `js/blocks.js` | Block registry and portal frame rules |
+| `js/worldgen.js` | The Winter Wilds terrain, caves, ores and trees |
+| `js/realms/blueprint.js` | Hand-built structure system and shared builders (portals, candy canes, pines, cabs, sleigh, cottages) |
+| `js/realms/realms.js` | Realm registry and the Winter Wilds shrine |
+| `js/realms/northpole.js`, `journey.js`, `newyork.js` | Each realm's map, characters, signs and collectibles |
+| `js/mesher.js` | Chunk meshing, ambient occlusion and lighting |
+| `js/world.js` | Chunk storage, edits, streaming and ray casting |
 | `js/player.js` | Movement, physics and collision |
-| `js/sky.js` | Day/night cycle, sun, moon, stars and clouds |
+| `js/npc.js` | Character models, wandering and dialog |
+| `js/props.js` | Signs, collectibles and snowfall |
+| `js/sky.js` | Day/night cycle, sun, moon, stars, clouds and the northern lights |
 | `js/storage.js` | Save, load, export and import |
-| `js/game.js` | Rendering, input, menus, HUD and the main loop |
+| `js/game.js` | Rendering, realms and portals, input, menus, HUD and the main loop |

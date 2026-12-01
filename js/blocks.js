@@ -81,6 +81,106 @@ defBlock(50, 'crystal_block', 'Crystal Block', { tex: 'block_crystal' });
 defBlock(51, 'hay_bale', 'Hay Bale', { tex: { top: 'hay_top', side: 'hay_side' } });
 defBlock(52, 'marble', 'Marble');
 
+// ---- Christmas / North Pole ----
+const XC = { cat: 'xmas' };
+defBlock(53, 'packed_snow', 'Packed Snow', XC);
+defBlock(54, 'blue_ice', 'Blue Ice', XC);
+defBlock(55, 'candy_cane_block', 'Candy Cane Block', { cat: 'xmas', tex: { side: 'candy_cane', top: 'candy_cane_top' } });
+defBlock(56, 'green_cane', 'Green Candy Cane', { cat: 'xmas', tex: { side: 'green_cane', top: 'candy_cane_top' } });
+defBlock(57, 'peppermint', 'Peppermint Block', XC);
+defBlock(58, 'gingerbread', 'Gingerbread', XC);
+defBlock(59, 'gingerbread_bricks', 'Gingerbread Bricks', XC);
+defBlock(60, 'icing', 'Icing', XC);
+defBlock(61, 'gumdrop_red', 'Red Gumdrop', XC);
+defBlock(62, 'gumdrop_green', 'Green Gumdrop', XC);
+defBlock(63, 'gumdrop_yellow', 'Yellow Gumdrop', XC);
+defBlock(64, 'gumdrop_purple', 'Purple Gumdrop', XC);
+defBlock(65, 'gumdrop_orange', 'Orange Gumdrop', XC);
+defBlock(66, 'gift_red', 'Red Present', { cat: 'xmas', tex: { side: 'gift_red', top: 'gift_red_top' } });
+defBlock(67, 'gift_green', 'Green Present', { cat: 'xmas', tex: { side: 'gift_green', top: 'gift_green_top' } });
+defBlock(68, 'gift_blue', 'Blue Present', { cat: 'xmas', tex: { side: 'gift_blue', top: 'gift_blue_top' } });
+defBlock(69, 'xmas_lights', 'Christmas Lights', { cat: 'xmas', render: 'cutout', light: 9, glow: true, solid: false, blocksSky: false });
+defBlock(70, 'festive_leaves', 'Festive Pine Leaves', { cat: 'xmas', render: 'cutout', selfFaces: true });
+defBlock(71, 'wreath', 'Wreath', { cat: 'xmas', render: 'cutout', solid: false, blocksSky: false });
+defBlock(72, 'ornament_red', 'Red Ornament', XC);
+defBlock(73, 'ornament_gold', 'Gold Ornament', XC);
+defBlock(74, 'star', 'Christmas Star', { cat: 'xmas', light: 13 });
+defBlock(75, 'workbench', 'Toy Workbench', { cat: 'xmas', tex: { side: 'planks_oak', top: 'workbench_top' } });
+defBlock(76, 'conveyor', 'Conveyor Belt', { cat: 'xmas', tex: { side: 'conveyor_side', top: 'conveyor_top', bottom: 'conveyor_side' } });
+defBlock(77, 'elf_wallpaper', 'Elf Wallpaper', XC);
+defBlock(78, 'workshop_floor', 'Workshop Floor', XC);
+defBlock(79, 'fireplace', 'Fireplace', { cat: 'xmas', light: 12, tex: { side: 'fireplace', top: 'bricks' } });
+defBlock(80, 'frosted_glass', 'Frosted Glass', { cat: 'xmas', render: 'translucent', blocksSky: false });
+defBlock(81, 'snow_bricks', 'Snow Bricks', XC);
+defBlock(82, 'paper_snowflake', 'Paper Snowflake', { cat: 'xmas', render: 'cutout', solid: false, blocksSky: false });
+defBlock(83, 'cookie', 'Giant Cookie', XC);
+defBlock(84, 'chocolate', 'Chocolate', XC);
+defBlock(85, 'marshmallow', 'Marshmallow', XC);
+defBlock(86, 'swirl_candy', 'Swirl Candy', XC);
+defBlock(87, 'sugar_snow', 'Powdered Sugar', XC);
+
+// ---- New York City ----
+const NY = { cat: 'nyc' };
+defBlock(88, 'asphalt', 'Asphalt', NY);
+defBlock(89, 'road_line', 'Road Marking', NY);
+defBlock(90, 'sidewalk', 'Sidewalk', NY);
+defBlock(91, 'concrete', 'Concrete', NY);
+defBlock(92, 'brownstone', 'Brownstone', NY);
+defBlock(93, 'window_lit', 'Lit Window', { cat: 'nyc', glow: true });
+defBlock(94, 'window_dark', 'Office Window', NY);
+defBlock(95, 'limestone', 'Limestone', NY);
+defBlock(96, 'steel', 'Steel', NY);
+defBlock(97, 'taxi_yellow', 'Taxi Yellow', NY);
+defBlock(98, 'taxi_checker', 'Taxi Checker', NY);
+defBlock(99, 'tire', 'Tire', NY);
+defBlock(100, 'headlight', 'Headlight', { cat: 'nyc', glow: true });
+defBlock(101, 'awning', 'Striped Awning', NY);
+defBlock(102, 'neon_red', 'Red Neon', { cat: 'nyc', glow: true });
+defBlock(103, 'neon_blue', 'Blue Neon', { cat: 'nyc', glow: true });
+defBlock(104, 'rink_ice', 'Rink Ice', NY);
+defBlock(105, 'subway_tile', 'Tunnel Tile', NY);
+defBlock(106, 'tunnel_light', 'Tunnel Light', { cat: 'nyc', light: 11 });
+defBlock(107, 'iron_post', 'Black Iron', NY);
+defBlock(108, 'dark_brick', 'Dark Brick', NY);
+defBlock(109, 'red_carpet', 'Red Carpet', NY);
+defBlock(110, 'cardboard', 'Cardboard Box', NY);
+defBlock(111, 'sky_glass', 'Skyscraper Glass', NY);
+
+// ---- Items and portals ----
+defBlock(112, 'jingle_bell', 'Jingle Bell', { cat: 'special', item: true, render: 'none', solid: false, blocksSky: false });
+const PORTAL_OPTS = { cat: 'special', render: 'translucent', solid: false, glow: true, blocksSky: false, inInventory: false };
+defBlock(113, 'portal_northpole', 'North Pole Portal', Object.assign({ portal: 'northpole' }, PORTAL_OPTS));
+defBlock(114, 'portal_journey', 'Journey Portal', Object.assign({ portal: 'journey' }, PORTAL_OPTS));
+defBlock(115, 'portal_newyork', 'New York Portal', Object.assign({ portal: 'newyork' }, PORTAL_OPTS));
+defBlock(116, 'portal_overworld', 'Winter Wilds Portal', Object.assign({ portal: 'overworld' }, PORTAL_OPTS));
+
+defBlock(117, 'road_line_x', 'Road Marking (E-W)', NY);
+defBlock(118, 'street_lamp', 'Street Lamp', { cat: 'nyc', tex: 'lamp', glow: true });
+defBlock(119, 'bed', 'Cozy Bed (right-click to sleep)', { cat: 'xmas', tex: { top: 'bed_top', side: 'bed_side', bottom: 'planks_oak' } });
+
+// ---- Inside the Hobbs apartment and the mailroom ----
+defBlock(120, 'door', 'Door (walk-through)', { cat: 'nyc', solid: false, tex: { side: 'door', top: 'planks_oak' } });
+defBlock(121, 'door_top', 'Door Top (walk-through)', { cat: 'nyc', solid: false, tex: { side: 'door_top', top: 'planks_oak' } });
+defBlock(122, 'stove', 'Stove (right-click to cook spaghetti)', { cat: 'nyc', tex: { top: 'stove_top', side: 'stove_side', bottom: 'stove_side' } });
+defBlock(123, 'mail_cart', 'Mail Cart (right-click for a letter)', { cat: 'nyc', tex: { top: 'mail_cart_top', side: 'mail_cart_side', bottom: 'mail_cart_side' } });
+defBlock(124, 'cubby_red', 'Red Mail Cubbies', { cat: 'nyc', tex: { side: 'cubby_red', top: 'planks_oak' } });
+defBlock(125, 'cubby_green', 'Green Mail Cubbies', { cat: 'nyc', tex: { side: 'cubby_green', top: 'planks_oak' } });
+defBlock(126, 'cubby_blue', 'Blue Mail Cubbies', { cat: 'nyc', tex: { side: 'cubby_blue', top: 'planks_oak' } });
+defBlock(127, 'cubby_yellow', 'Yellow Mail Cubbies', { cat: 'nyc', tex: { side: 'cubby_yellow', top: 'planks_oak' } });
+defBlock(128, 'parquet', 'Parquet Floor', NY);
+defBlock(129, 'wallpaper', 'Apartment Wallpaper', NY);
+defBlock(130, 'kitchen_tile', 'Kitchen Tile', NY);
+
+// Which frame block opens a portal to which realm
+const FRAME_REALM = { [B.peppermint]: 'northpole', [B.candy_cane_block]: 'journey', [B.taxi_yellow]: 'newyork', [B.blue_ice]: 'overworld' };
+const REALM_PORTAL = { northpole: B.portal_northpole, journey: B.portal_journey, newyork: B.portal_newyork, overworld: B.portal_overworld };
+const REALM_FRAME = { northpole: B.peppermint, journey: B.candy_cane_block, newyork: B.taxi_yellow, overworld: B.blue_ice };
+
+// Inventory categories for the original blocks
+const NATURE_KEYS = ['grass', 'dirt', 'stone', 'sand', 'gravel', 'water', 'oak_log', 'oak_leaves', 'coal_ore', 'iron_ore', 'gold_ore',
+  'crystal_ore', 'snow', 'snowy_grass', 'ice', 'clay', 'birch_log', 'birch_leaves', 'spruce_log', 'spruce_leaves', 'cactus', 'pumpkin', 'obsidian'];
+for (const d of BLOCKS) if (d && !d.cat) d.cat = NATURE_KEYS.includes(d.key) ? 'nature' : 'build';
+
 // Fast lookup tables indexed by block id
 const OPAQUE = new Uint8Array(256);
 const SOLID = new Uint8Array(256);
@@ -88,6 +188,13 @@ const AO_OCC = new Uint8Array(256);
 const LIQUID = new Uint8Array(256);
 const SKY_BLOCK = new Uint8Array(256);
 const LIGHT = new Uint8Array(256);
+const GLOW = new Uint8Array(256);   // drawn full-bright (emissive look) whether or not it casts light
+const PORTAL = new Uint8Array(256);
+for (const d of BLOCKS) {
+  if (!d) continue;
+  GLOW[d.id] = (d.glow || d.light) ? 1 : 0;
+  PORTAL[d.id] = d.portal ? 1 : 0;
+}
 for (const d of BLOCKS) {
   if (!d) continue;
   OPAQUE[d.id] = d.opaque ? 1 : 0;

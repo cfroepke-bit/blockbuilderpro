@@ -14,6 +14,8 @@ class Player {
     this.flying = false;
     this.inWater = false;
     this.sprinting = false;
+    this.speedMul = 1;  // sugar rush / tiredness
+    this.tired = false;
   }
 
   eye() { return new THREE.Vector3(this.pos.x, this.pos.y + EYE, this.pos.z); }
@@ -70,8 +72,8 @@ class Player {
     const len = Math.hypot(wx, wz);
     if (len > 0) { wx /= len; wz /= len; }
 
-    this.sprinting = input.sprint && input.fwd > 0 && !this.flying && !this.inWater;
-    let speed = this.flying ? 11 : this.inWater ? 2.6 : this.sprinting ? 6.2 : 4.3;
+    this.sprinting = input.sprint && input.fwd > 0 && !this.flying && !this.inWater && !this.tired;
+    let speed = (this.flying ? 11 : this.inWater ? 2.6 : this.sprinting ? 6.2 : 4.3) * this.speedMul;
     const accel = (this.onGround || this.flying || this.inWater) ? 14 : 3.5;
     const k = Math.min(1, accel * dt);
     v.x += (wx * speed - v.x) * k;
@@ -101,6 +103,8 @@ class Player {
       if (this.moveAxis(world, 0, v.x * sdt)) hitWall = true;
       if (this.moveAxis(world, 2, v.z * sdt)) hitWall = true;
     }
+    // Flying down onto the ground lands you, so walking follows the terrain again
+    if (this.flying && this.onGround && (input.sneak || v.y < -1)) this.flying = false;
     // Let swimmers climb out onto a ledge
     if (this.inWater && input.jump && hitWall) v.y = 6.5;
   }

@@ -52,9 +52,9 @@ class Chunk {
 }
 
 class World {
-  constructor(seed, scene, mats) {
-    this.seed = seed;
-    this.gen = new WorldGen(seed);
+  constructor(gen, scene, mats) {
+    this.gen = gen;       // any realm generator with generate(chunk)
+    this.seed = gen.seed;
     this.scene = scene;
     this.mats = mats;
     this.chunks = new Map();
@@ -173,6 +173,7 @@ class World {
     this.applyMesh(c, 'meshTrans', m.trans, this.mats.trans, 1);
     c.dirty = false;
     c.meshed = true;
+    if (this.onMeshed) this.onMeshed(c);
   }
 
   applyMesh(c, field, arr, mat, order) {
@@ -284,6 +285,29 @@ class World {
       this.edits.set(Number(k), m);
     }
   }
+}
+
+// Edit maps (chunk key -> Map(blockIndex -> id)) to/from plain JSON objects.
+function serializeEditMap(edits) {
+  const out = {};
+  for (const [k, m] of edits) {
+    if (!m.size) continue;
+    const arr = [];
+    for (const [i, id] of m) arr.push(i, id);
+    out[k] = arr;
+  }
+  return out;
+}
+
+function parseEditMap(obj) {
+  const edits = new Map();
+  if (!obj) return edits;
+  for (const k of Object.keys(obj)) {
+    const arr = obj[k], m = new Map();
+    for (let j = 0; j + 1 < arr.length; j += 2) m.set(arr[j], arr[j + 1]);
+    edits.set(Number(k), m);
+  }
+  return edits;
 }
 
 // Voxel ray traversal (Amanatides & Woo). Returns the first non-liquid block hit.

@@ -38,7 +38,8 @@ class WorldGen {
   column(x, z) {
     const h = this.heightAt(x, z);
     const t = this.temperature(x, z);
-    const biome = t > 0.3 ? 'desert' : t < -0.3 ? 'snow' : 'plains';
+    // Winter Wilds: mostly snowy, with rarer green plains and deserts
+    const biome = t > 0.5 ? 'desert' : t < 0.12 ? 'snow' : 'plains';
     let top, sub, subDepth = 3, sandstone = 0;
     if (h < WATER - 1) {
       const r = this.nDetail.noise2D(x / 24, z / 24);
@@ -149,6 +150,7 @@ class WorldGen {
       }
     }
     this.placeFeatures(chunk);
+    if (this.bp) this.bp.applyTo(chunk);
   }
 
   stoneOrOre(x, y, z) {
@@ -218,6 +220,11 @@ class WorldGen {
           }
         }
         for (let y = base; y <= topY; y++) setB(tx, y, tz, log, true);
+        continue;
+      }
+      if (type === 'spruce' && hr < 0.12) {
+        // Now and then a spruce is already decorated for Christmas
+        Build.pine(chunkBP(chunk), tx, base, tz, 7 + Math.floor(hr * 20), seed);
         continue;
       }
       if (type === 'spruce') {

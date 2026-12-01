@@ -179,7 +179,7 @@ function buildChunkMesh(world, chunk) {
           const nx = x + F.d[0], ny = y + F.d[1], nz = z + F.d[2];
           const h = padHeight[(nz + 1) * PAD + (nx + 1)];
           const sky = ny > h ? 1 : Math.max(0.08, 0.78 - (h - ny) * 0.11);
-          const bl = def.light ? 2.0 : LIGHT_CURVE[padLight[ni]];
+          const bl = GLOW[id] ? 2.0 : LIGHT_CURVE[padLight[ni]];
 
           if (isTrans) { ao[0] = ao[1] = ao[2] = ao[3] = 3; }
           else {
@@ -201,7 +201,7 @@ function buildChunkMesh(world, chunk) {
             const c = F.c[k];
             P[p3] = x + c[0]; P[p3 + 1] = y + (c[1] ? topH : 0); P[p3 + 2] = z + c[2];
             UV[p2] = FACE_UV[k][0] ? u1 : u0; UV[p2 + 1] = FACE_UV[k][1] ? v1 : v0;
-            L[p3] = def.light ? 1 : F.shade * AO_CURVE[ao[k]]; L[p3 + 1] = def.light ? 1 : sky; L[p3 + 2] = bl;
+            L[p3] = GLOW[id] ? 1 : F.shade * AO_CURVE[ao[k]]; L[p3 + 1] = GLOW[id] ? 1 : sky; L[p3 + 2] = bl;
             p3 += 3; p2 += 2;
           }
           buf.n += 4;

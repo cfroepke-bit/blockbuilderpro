@@ -70,12 +70,38 @@ class Sky {
     this.cloudTex = cloudTex;
     this.cloudDrift = 0;
 
+    // Aurora: soft ribbons of green and violet light in the night sky
+    this.auroraMat = new THREE.ShaderMaterial({
+      uniforms: { time: { value: 0 }, strength: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform float time; uniform float strength; varying vec2 vUv;
+        void main(){
+          float wave = 0.55 + 0.45 * sin(vUv.x * 22.0 + time * 0.6) * sin(vUv.x * 7.0 - time * 0.35);
+          float a = smoothstep(0.0, 0.25, vUv.y) * pow(1.0 - vUv.y, 1.6) * wave * strength;
+          vec3 col = mix(vec3(0.15, 1.0, 0.55), vec3(0.6, 0.3, 1.0), smoothstep(0.35, 1.0, vUv.y));
+          gl_FragColor = vec4(col * a, a);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    this.aurora = new THREE.Group();
+    for (let k = 0; k < 3; k++) {
+      const geo = new THREE.PlaneGeometry(700, 130, 80, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(pos.getX(i) / 90 + k * 2) * 60);
+      const m = new THREE.Mesh(geo, this.auroraMat);
+      m.position.set((k - 1) * 120, 230 + k * 25, -330 + k * 60);
+      m.rotation.x = 0.35;
+      m.renderOrder = -1;
+      this.aurora.add(m);
+    }
+    this.group.add(this.aurora);
+
     this.skyColor = new THREE.Color();
     this.daylight = 1;
   }
 
   // time: 0..1 where 0.25 = sunrise, 0.5 = noon, 0.75 = sunset, 0 = midnight
-  update(camPos, time, dt) {
+  update(camPos, time, dt, opts = {}) {
     this.group.position.copy(camPos);
     const a = (time - 0.25) * Math.PI * 2;
     const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0.25).normalize();
@@ -94,8 +120,13 @@ class Sky {
     let c = [night[0] + (day[0] - night[0]) * df, night[1] + (day[1] - night[1]) * df, night[2] + (day[2] - night[2]) * df];
     const sf = Math.max(0, 1 - Math.abs(sunH) / 0.25) * 0.55;
     c = [c[0] + (dusk[0] - c[0]) * sf, c[1] + (dusk[1] - c[1]) * sf, c[2] + (dusk[2] - c[2]) * sf];
-    this.skyColor.setRGB(c[0], c[1], c[2]);
+    const tnt = opts.tint || [1, 1, 1];
+    this.skyColor.setRGB(c[0] * tnt[0], c[1] * tnt[1], c[2] * tnt[2]);
     this.daylight = 0.16 + 0.84 * smoothstep(-0.15, 0.25, sunH);
+    const nightF = 1 - smoothstep(-0.2, 0.05, sunH);
+    this.auroraMat.uniforms.time.value += dt;
+    this.auroraMat.uniforms.strength.value = opts.aurora ? nightF * 0.85 : 0;
+    this.aurora.visible = !!opts.aurora && nightF > 0.01;
 
     // Clouds
     this.cloudDrift += dt * 1.2;
