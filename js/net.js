@@ -7,7 +7,9 @@
 
 const NET_VERSION = 1; // must match VERSION in server/server.js
 const NET_CONNECT_SECONDS = 90; // a sleeping free server can take about a minute to wake up
+const NET_RETRY_SECONDS = 3;    // it can also refuse connections while it wakes up, so keep trying
 const NET_WORLD_SECONDS = 30;
+const NET_UNREACHABLE = "Couldn't reach the multiplayer server. Check your internet connection, wait a minute, then try again.";
 const NET_PART = 60000;         // characters of world data per message
 const NET_PARTS = 70;           // the most messages one world can take
 const NET_BATCH = 200;          // block changes per message
@@ -148,23 +150,33 @@ const Net = {
   timeMode: 'cycle', // the host's time setting, when you're a guest
   queue: [],         // block changes waiting to be sent: { r, x, y, z, id }
   parts: [], stateT: 0, lastState: '', lastStateAt: 0, lastSay: 0, quickOpen: false,
-  timer: null, keepAlive: null, saveTimer: null,
+  timer: null, retryTimer: null, keepAlive: null, saveTimer: null,
 
   active() { return this.role === 'host' || this.role === 'guest'; },
 
   // ---------- Connecting ----------
 
   connect(first) {
+    this.role = 'connecting';
+    this.wait(NET_CONNECT_SECONDS, NET_UNREACHABLE);
+    this.attempt(first);
+    this.render();
+  },
+
+  // Try to connect. If that fails, try again until connect()'s time limit runs out.
+  attempt(first) {
     let ws;
     try { ws = new WebSocket(NET_SERVER); } catch (e) { this.end("The multiplayer server address isn't valid. Check js/netconfig.js."); return; }
     this.ws = ws;
-    this.role = 'connecting';
-    this.wait(NET_CONNECT_SECONDS, "Couldn't reach the multiplayer server. Make sure it's running, then try again.");
     ws.onopen = () => { if (ws === this.ws) this.send(Object.assign({ v: NET_VERSION, look: this.myLook() }, first)); };
     ws.onclose = () => {
       if (ws !== this.ws) return;
-      this.end(this.role === 'connecting' ? "Couldn't reach the multiplayer server. Make sure it's running, then try again."
-        : this.role === 'host' ? 'The connection was lost, so your friends were disconnected. Your world is safe, and you can open it again.'
+      if (this.role === 'connecting') {
+        this.ws = null;
+        this.retryTimer = setTimeout(() => this.attempt(first), NET_RETRY_SECONDS * 1000);
+        return;
+      }
+      this.end(this.role === 'host' ? 'The connection was lost, so your friends were disconnected. Your world is safe, and you can open it again.'
         : 'The connection to your friends was lost. Your progress is saved.');
     };
     ws.onmessage = e => {
@@ -173,7 +185,6 @@ const Net = {
       try { m = JSON.parse(e.data); } catch (err) { return; }
       if (m && typeof m === 'object') this.receive(m);
     };
-    this.render();
   },
 
   wait(seconds, message) {
@@ -214,6 +225,7 @@ const Net = {
     this.queue = []; this.parts = [];
     this.lastState = '';
     clearTimeout(this.timer);
+    clearTimeout(this.retryTimer);
     clearInterval(this.keepAlive);
     for (const p of this.players.values()) p.dispose();
     this.players.clear();
