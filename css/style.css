@@ -244,7 +244,7 @@ input[type=range] { width: 100%; }
   background: rgba(10,16,14,.75); border: 1px solid rgba(255,215,94,.5); border-radius: 10px; font-size: 13px; line-height: 1.35; }
 #questHud:hover { background: rgba(40,52,46,.9); }
 #questText { display: block; white-space: pre-line; font-weight: 600; }
-#skateHud { position: absolute; left: 50%; bottom: 206px; transform: translateX(-50%); background: rgba(30,90,140,.75);
+#skateHud { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: rgba(30,90,140,.75);
   padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 #questDone { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); max-width: 90vw; text-align: center; white-space: pre-line;
   background: rgba(24,62,42,.95); border: 2px solid #ffd75e; border-radius: 12px; padding: 12px 22px; font-size: 18px; font-weight: 700;
@@ -262,3 +262,12 @@ input[type=range] { width: 100%; }
 .qbar div { height: 100%; background: #4ca546; }
 .qside { width: 110px; flex: none; text-align: center; font-size: 14px; }
 .qside button { margin-top: 5px; padding: 5px 8px; font-size: 13px; }
+
+/* ---------- Tricks and taxis ---------- */
+#trickHud { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); text-align: center; white-space: pre-line;
+  font-size: 20px; font-weight: 800; line-height: 1.35; color: #ffd75e; text-shadow: 0 2px 4px #000, 0 0 6px #000; }
+#taxiRealms button { padding: 6px 12px; font-size: 14px; }
+#taxiList { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; max-height: 20vh; overflow-y: auto; margin-bottom: 10px; }
+#taxiList button { text-align: left; padding: 7px 10px; font-size: 14px; }
+#taxiMap { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid #e0b020; cursor: crosshair; image-rendering: pixelated; }
+button:disabled { opacity: .5; cursor: default; }

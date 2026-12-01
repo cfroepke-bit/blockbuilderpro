@@ -24,6 +24,10 @@ const QUESTS = [
     progress: s => s.skated, blocks: [['rink_ice', 32]] },
   { id: 'fast', icon: '💨', name: 'Blade Runner-Up', desc: 'Reach skating speed 8 (hold Shift on the ice).', goal: 8,
     progress: s => s.topSkate, food: [['chocolate', 3]] },
+  { id: 'tricks', icon: '🤸', name: 'Show Off', desc: 'Land 8 tricks on the ice (G).', goal: 8,
+    progress: s => s.tricks, food: [['candy_cane', 3]] },
+  { id: 'combo', icon: '🌟', name: 'Center Ice Star', desc: 'Score 800 points in one trick combo.', goal: 800,
+    progress: s => s.bestCombo, blocks: [['star', 3], ['gold_block', 8]] },
   { id: 'cook', icon: '🍝', name: 'Extra Everything', desc: 'Cook a meal with at least 4 toppings.', goal: 1,
     progress: s => s.cooked, food: [['syrup', 2]] },
   { id: 'mail', icon: '📬', name: 'Special Delivery', desc: 'Sort 10 letters in the mailroom.', goal: 10,
@@ -51,7 +55,7 @@ const Quests = {
     const list = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
     this.stats = {
       walked: num(s.walked), skated: num(s.skated), topSkate: num(s.topSkate), mined: num(s.mined), placed: num(s.placed),
-      slept: num(s.slept), cooked: num(s.cooked), talked: list(s.talked), visited: list(s.visited),
+      slept: num(s.slept), cooked: num(s.cooked), tricks: num(s.tricks), bestCombo: num(s.bestCombo), talked: list(s.talked), visited: list(s.visited),
     };
     this.done = new Set(list(q.done).filter(id => QUESTS.some(x => x.id === id)));
     this.tracked = QUESTS.some(x => x.id === q.tracked) ? q.tracked : null;
@@ -84,7 +88,7 @@ const Quests = {
 
     const hud = $('#skateHud');
     hud.classList.toggle('hidden', !p.skating);
-    if (p.skating) hud.textContent = `⛸️ Speed ${Math.hypot(p.vel.x, p.vel.z).toFixed(1)}  ·  ${Math.floor(this.stats.skated)} blocks skated`;
+    if (p.skating) hud.textContent = `⛸️ Speed ${Math.hypot(p.vel.x, p.vel.z).toFixed(1)}  ·  ${Math.floor(this.stats.skated)} blocks skated  ·  G: trick`;
 
     if (this.bannerT > 0) {
       this.bannerT -= dt;

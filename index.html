@@ -32,7 +32,7 @@
         <tr><td>+ / −</td><td>Zoom in / out</td></tr>
         <tr><td>Hold left click</td><td>Mine block</td></tr>
         <tr><td>Right click</td><td>Place / talk / sleep in bed</td></tr>
-        <tr><td>R</td><td>Talk / use bed, stove, mail</td></tr>
+        <tr><td>R</td><td>Talk / taxi / use things</td></tr>
         <tr><td>X</td><td>Eat a snack</td></tr>
         <tr><td>Middle click</td><td>Copy aimed block</td></tr>
         <tr><td>1–9 / wheel</td><td>Choose block</td></tr>
@@ -40,6 +40,7 @@
         <tr><td>E</td><td>All blocks</td></tr>
         <tr><td>C</td><td>Collection</td></tr>
         <tr><td>M</td><td>Map</td></tr>
+        <tr><td>G (on ice)</td><td>Skating trick</td></tr>
         <tr><td>J</td><td>Quests</td></tr>
         <tr><td>N</td><td>Sound on / off</td></tr>
         <tr><td>T</td><td>Day / night</td></tr>
@@ -72,6 +73,7 @@
     <div id="mailHud" class="hidden"></div>
     <button id="questHud" title="Quest list (J)"><span id="questText"></span><span class="mmHint">J: all quests</span></button>
     <div id="skateHud" class="hidden"></div>
+    <div id="trickHud" class="hidden"></div>
     <div id="questDone"></div>
     <div id="energy" title="Buddy's energy — eat (X) or sleep in a bed to refill"><span class="eic">⚡</span><div class="ebar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
     <div id="rush" class="hidden"></div>
@@ -205,6 +207,24 @@
     </div>
   </div>
 
+  <div id="taxi" class="screen hidden">
+    <div class="panel mapPanel">
+      <h2>🚕 Where to?</h2>
+      <div id="taxiRealms" class="row"></div>
+      <p class="hint">Click a place to go there.</p>
+      <div id="taxiList"></div>
+      <div id="taxiMapBox">
+        <p class="hint">Or <b>click anywhere on the map</b>, then press Ride. Drag to move it, and use the wheel to zoom. You can pick blank areas you haven't explored too.</p>
+        <canvas id="taxiMap" width="880" height="250"></canvas>
+        <div class="row center">
+          <button id="taxiZoomIn">＋ Zoom in</button><button id="taxiZoomOut">− Zoom out</button>
+          <button id="taxiGo" class="primary" disabled>Click the map to pick a spot</button>
+        </div>
+      </div>
+      <div class="row center"><button id="taxiClose">Get out (Esc)</button></div>
+    </div>
+  </div>
+
   <div id="mapScreen" class="screen hidden">
     <div class="panel mapPanel">
       <h2 id="mapTitle">Map</h2>
@@ -240,6 +260,8 @@
   <script src="js/storage.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/quests.js"></script>
+  <script src="js/tricks.js"></script>
+  <script src="js/taxi.js"></script>
   <script src="js/life.js"></script>
   <script src="js/game.js"></script>
 </body>

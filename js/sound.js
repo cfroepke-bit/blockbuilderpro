@@ -130,6 +130,10 @@ const Sound = {
     else if (name === 'place') { this.burst('lowpass', 500, 0.08, 0.3); this.tone(fx, 150, t, 0.09, 0.15, 'sine', 90); }
     else if (name === 'treasure') [0, 4, 9].forEach((n, i) => this.tone(fx, 660 * Math.pow(2, n / 12), t + i * 0.09, 0.35, 0.13));
     else if (name === 'quest') [0, 5, 9, 14].forEach((n, i) => this.tone(fx, 392 * Math.pow(2, n / 12), t + i * 0.13, 0.6, 0.15, 'triangle'));
+    else if (name === 'trick') this.burst('highpass', 1800, 0.3, 0.14);
+    else if (name === 'land') [0, 7].forEach((n, i) => this.tone(fx, 520 * Math.pow(2, n / 12), t + i * 0.07, 0.25, 0.12, 'triangle'));
+    else if (name === 'wobble') this.tone(fx, 320, t, 0.4, 0.12, 'triangle', 130);
+    else if (name === 'taxi') { this.tone(fx, 75, t, 1.2, 0.2, 'sawtooth', 150); this.tone(fx, 350, t, 0.15, 0.05, 'square'); }
     else if (name === 'travel') this.tone(fx, 180, t, 0.9, 0.12, 'sine', 720);
   },
 

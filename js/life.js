@@ -168,11 +168,12 @@ const XMAS_ANSWERS = {
   snowman: ['Snow! Lots and lots of snow.', 'Christmas is the only time of year everyone wants to build friends like me!'],
   narwhal: ['*blub blub* ...Bye Buddy! Hope you find your dad!'],
   puffin: ['*peep peep!* (The puffin flaps happily.)'],
+  raccoon: ['*the raccoon proudly shows off its candy collection, sorted by color*', '*the raccoon wraps its striped tail around a present and chirps*'],
   bear: ['*the polar bear cub rolls over in the snow and grins*'],
   reindeer: ['*the reindeer stamps a hoof and jingles its bells — it must be thinking about flying the sleigh*'],
 };
 
-const ANIMAL_POINT = { narwhal: 'points its long tusk', puffin: 'points a tiny wing', bear: 'points its nose', reindeer: 'points its antlers', snowman: 'points a stick arm' };
+const ANIMAL_POINT = { raccoon: 'points a sticky paw', narwhal: 'points its long tusk', puffin: 'points a tiny wing', bear: 'points its nose', reindeer: 'points its antlers', snowman: 'points a stick arm' };
 
 function foodFor(npc) {
   const n = npc.name;
@@ -182,6 +183,10 @@ function foodFor(npc) {
   if (/Papa Elf/.test(n)) return { key: 'syrup', say: "Here, son. Your favorite: a bottle of maple syrup. Don't drink it all at once!" };
   if (/Leon/.test(n)) return { key: 'snowcone', say: 'I made you a snow cone! Fresh from... well, me.' };
   if (/Ranger/.test(n)) return { key: 'hotdog', say: 'Got a hot dog from the cart by the park. Here, take it.' };
+  if (npc.kind === 'raccoon') {
+    const k = ['candy', 'candy_cane', 'chocolate'][Math.floor(Math.random() * 3)];
+    return { key: k, say: `*the raccoon digs through its scarf and, after thinking hard, gives you some ${FOODS[k].name.toLowerCase()}*` };
+  }
   if (npc.kind === 'elf') {
     const k = ['candy', 'candy_cane', 'candy_corn', 'syrup', 'chocolate'][Math.floor(Math.random() * 5)];
     return { key: k, say: `Sure! Here's some ${FOODS[k].name.toLowerCase()}. Elves always carry snacks.` };
@@ -294,6 +299,7 @@ const USE_LABEL = { [B.bed]: '🛏️ Press R (or right-click the bed) to sleep'
 // Returns true if the block did something.
 function useBlock(hit) {
   const id = hit.id;
+  if (isTaxi(hit)) { Taxi.open(); return true; }
   if (id === B.bed) { sleepInBed(); return true; }
   if (id === B.stove) { Cook.open(); return true; }
   if (id === B.mail_cart) { Mail.take(); return true; }
@@ -308,7 +314,7 @@ function findNearUse() {
   let best = null, bd = Infinity;
   for (let y = py - 1; y <= py + 2; y++) for (let z = pz - 2; z <= pz + 2; z++) for (let x = px - 2; x <= px + 2; x++) {
     const id = w.getBlock(x, y, z);
-    if (!(USE_LABEL[id] || (CUBBY_COLOR[id] && G.mail.letter))) continue;
+    if (!(USE_LABEL[id] || (CUBBY_COLOR[id] && G.mail.letter) || (TAXI_PARTS.has(id) && isTaxi({ id, x, y, z })))) continue;
     const d = Math.hypot(x + 0.5 - p.pos.x, y + 0.5 - p.pos.y - 0.9, z + 0.5 - p.pos.z);
     if (d < bd) { bd = d; best = { id, x, y, z }; }
   }
@@ -457,7 +463,8 @@ function updateTalkPrompt() {
   G.nearUse = playing && !n ? findNearUse() : null;
   let t = '';
   if (n) t = `💬 Press R (or right-click) to talk to ${n.name}`;
-  else if (G.nearUse) t = CUBBY_COLOR[G.nearUse.id] ? '📬 Press R (or right-click the cubbies) to put the letter in' : USE_LABEL[G.nearUse.id];
+  else if (G.nearUse) t = CUBBY_COLOR[G.nearUse.id] ? '📬 Press R (or right-click the cubbies) to put the letter in'
+    : USE_LABEL[G.nearUse.id] || '🚕 Press R (or right-click the taxi) to get in';
   if (t && el.textContent !== t) el.textContent = t;
   el.classList.toggle('show', !!t);
 }

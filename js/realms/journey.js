@@ -180,6 +180,13 @@ REALMS.journey = {
           'That\'s the Lincoln Tunnel. New York City is on the other side!',
           'Watch out for the cabs in there. They do NOT stop for elves.',
         ] },
+        // Keep new characters at the end: saved talk progress uses each character's place in this list
+        { name: 'Pepper the Raccoon', kind: 'raccoon', x: J_LEVEL_X(3) + 10, y: J_LEVEL_G(3) + 1, z: -3, wander: 3, lines: [
+          '*chitter chitter!* (Pepper sniffs your pockets for candy.)',
+          '*Pepper polishes a gumdrop on its scarf, then hides it behind its back*',
+          '*Pepper counts its candy, looks at you, and counts it again*',
+          '*Pepper chases its striped tail, then acts like nothing happened*',
+        ] },
       ],
       collectibles: [
         { id: 'j_map', name: "Buddy's Map to New York", emoji: '🗺️', x: -2.5, y: 71.6, z: 8.5, desc: 'Candy Cane Forest → Swirly Twirly Gumdrops → Lincoln Tunnel.' },

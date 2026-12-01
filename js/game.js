@@ -69,6 +69,8 @@ const CONTROLS_HTML = `
 <tr><td>J</td><td>Quest list: see goals and rewards, and choose one to track</td></tr>
 <tr><td>N</td><td>Sound on / off</td></tr>
 <tr><td>On ice</td><td>Skate! You keep gliding after you let go. Hold Shift to go faster, steer early, and press the opposite way to brake</td></tr>
+<tr><td>G (on ice)</td><td>Trick! Hold W, S, A or D for different ones, or jump first for flips, rolls and twists. Mix tricks to build a combo</td></tr>
+<tr><td>R at a taxi</td><td>Get in and ride anywhere (right-clicking the taxi works too)</td></tr>
 <tr><td>H</td><td>Show / hide the controls key</td></tr>
 <tr><td>F3</td><td>Debug info</td></tr>
 <tr><td>Esc</td><td>Pause / save</td></tr>
@@ -135,7 +137,8 @@ function zoomStep(dir) {
 
 // Place the camera for the current view mode and pose Buddy's model.
 function updateCamera(eye, dt) {
-  const p = G.player, cam = G.camera, mode = G.camMode;
+  const p = G.player, cam = G.camera;
+  const mode = G.camMode === 0 && Tricks.showing() ? 1 : G.camMode;
   const fovBase = G.settings.fov + (p.sprinting ? 8 : 0);
   const targetFov = mode === 0 ? fovBase / G.zoom : fovBase;
   if (Math.abs(cam.fov - targetFov) > 0.05) { cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 10); cam.updateProjectionMatrix(); }
@@ -159,7 +162,8 @@ function updateCamera(eye, dt) {
   $('#crosshair').style.visibility = (mode === 2 || (G.freeCursor && !locked)) ? 'hidden' : 'visible';
 
   const b = G.buddy;
-  b.root.visible = mode !== 0;
+  b.root.visible = mode !== 0 && !p.skating;
+  G.skater.pivot.visible = mode !== 0 && p.skating; // the skater takes over on the ice
   if (mode !== 0) {
     b.root.position.set(p.pos.x, p.pos.y, p.pos.z);
     b.root.rotation.y = p.yaw + Math.PI;
@@ -169,6 +173,7 @@ function updateCamera(eye, dt) {
     const sw = Math.sin(G.buddyWalk) * Math.min(1, speed / 4) * (p.skating ? 0.45 : 0.7);
     const P = b.parts;
     P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8;
+    Tricks.pose(G.skater, sw);
   }
 }
 
@@ -215,7 +220,7 @@ function toast(msg, ms = 2200) {
 }
 
 function showScreen(id) {
-  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack', '#quests']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['#menu', '#pause', '#inventory', '#loading', '#collection', '#mapScreen', '#backpack', '#quests', '#taxi']) $(s).classList.toggle('hidden', s !== id);
   $('#hud').classList.toggle('hidden', !(id === null || id === '#inventory' || id === '#pause' || id === '#collection' || id === '#mapScreen' || id === '#backpack' || id === '#quests'));
 }
 
@@ -380,6 +385,7 @@ function init() {
   G.buddy = buildNPCModel({ kind: 'human', look: { shirt: 'elf', hat: 'elf', hair: 'brown', height: 1.85 } });
   G.buddy.root.visible = false;
   G.scene.add(G.buddy.root);
+  G.skater = buildSkater(G.scene);
 
   bindUI();
   bindInput();
@@ -396,13 +402,18 @@ function init() {
 // ---------- Worlds and realms ----------
 
 function realmInstance(id) {
-  return G.realmCache[id] || (G.realmCache[id] = REALMS[id].create(G.meta.seed));
+  if (!G.realmCache[id]) {
+    G.realmCache[id] = REALMS[id].create(G.meta.seed);
+    addTaxiStand(id, G.realmCache[id]);
+  }
+  return G.realmCache[id];
 }
 
 function startWorld(meta, payload) {
   if (G.world) { G.world.dispose(); G.world = null; }
   G.meta = meta;
   G.realmCache = {};
+  G.taxiSpot = null;
   G.realmEdits = {};
   G.player = new Player();
   let realm = 'northpole', pstate = null;
@@ -455,6 +466,7 @@ function enterRealm(id, pstate) {
   const p = G.player;
   p.vel.set(0, 0, 0);
   p.skating = false;
+  Tricks.reset();
   if (pstate) {
     p.pos.set(pstate.x || 0, pstate.y || 80, pstate.z || 0);
     p.yaw = pstate.yaw || 0; p.pitch = pstate.pitch || 0; p.flying = !!pstate.flying;
@@ -479,6 +491,7 @@ function enterRealm(id, pstate) {
 
 function finishLoading() {
   const p = G.player, w = G.world;
+  if (G.taxiSpot && !Taxi.land()) return; // heading somewhere else, so keep loading
   let guard = 0;
   while (p.collides(w) && guard++ < WH) p.pos.y += 1;
   Quests.addUnique('visited', G.realm);
@@ -800,6 +813,7 @@ function bindUI() {
   applyKeyHelp();
   MapNav.bind();
   Sound.bind();
+  Taxi.bind();
   $('#cookAll').onclick = () => Cook.all();
   $('#cookEat').onclick = () => Cook.eat();
   $('#cookPack').onclick = () => Cook.pack();
@@ -914,6 +928,7 @@ function bindInput() {
     const locked = document.pointerLockElement === canvas;
     G.mouse.left = G.mouse.right = false;
     if (locked) {
+      if (G.state === 'loading') return; // finishLoading starts play when the world is ready
       G.state = 'playing';
       showScreen(null);
     } else if (G.state === 'playing' && !G.freeCursor) {
@@ -959,6 +974,10 @@ function bindInput() {
       }
       return;
     }
+    if (G.state === 'taxi') {
+      if (e.code === 'Escape' || e.code === 'KeyR') { e.preventDefault(); closeOverlay(); }
+      return;
+    }
     if (G.state === 'talk') {
       e.preventDefault();
       if (e.repeat) return;
@@ -994,6 +1013,7 @@ function bindInput() {
     else if (e.code === 'KeyB') openOverlay('backpack', '#backpack', renderBackpack);
     else if (e.code === 'KeyM') openOverlay('map', '#mapScreen', renderMap);
     else if (e.code === 'KeyJ') openOverlay('quests', '#quests', () => Quests.render());
+    else if (e.code === 'KeyG' && !e.repeat) Tricks.start();
     else if (e.code === 'KeyN' && !e.repeat) Sound.toggleMute();
     else if (e.code === 'KeyV' && !e.repeat) setCamMode((G.camMode + 1) % 3);
     else if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomStep(1);
@@ -1002,7 +1022,7 @@ function bindInput() {
     else if (e.code === 'KeyR' && !e.repeat) {
       if (G.nearNpc) Talk.open(G.nearNpc);
       else if (G.nearUse) useBlock(G.nearUse);
-      else toast('Walk up close to someone (or a bed, stove or mail cart), then press R', 1800);
+      else toast('Walk up close to someone (or a taxi, bed, stove or mail cart), then press R', 1800);
     }
     else if (e.code === 'KeyX' && !e.repeat) eatSnack();
     else if (e.code === 'KeyT' && !e.repeat) {
@@ -1158,7 +1178,7 @@ function breakBlock(hit) {
 }
 
 function placeBlock(hit) {
-  // Right-clicking a bed, stove, mail cart or cubby uses it (hold Shift to build on it instead)
+  // Right-clicking a taxi, bed, stove, mail cart or cubby uses it (hold Shift to build on it instead)
   if (hit && !(G.keys.ShiftLeft || G.keys.ShiftRight) && useBlock(hit)) { G.mouse.right = false; return; }
   const id = G.hotbar[G.sel];
   if (!id) return;
@@ -1417,6 +1437,7 @@ function frame(now) {
           sprint: !!(k.ShiftLeft || k.ShiftRight),
         }, w);
         if (wasFlying && !p.flying) toast('Landed — flying off', 1000);
+        Tricks.update(dt);
         interact(dt);
         updateEnergy(dt);
         Quests.update(dt);

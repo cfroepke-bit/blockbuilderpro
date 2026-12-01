@@ -147,6 +147,37 @@ function buildNPCModel(def) {
     return { root, parts, height: 0.65, width: 0.4 };
   }
 
+  // An original raccoon: dark mask, ringed tail and a mint scarf
+  if (kind === 'raccoon') {
+    const fur = npcMat(0x858b94), dark = npcMat(0x2b2e35), pale = npcMat(0xe6e3da), mint = npcMat(0x63cfa4);
+    const legs = [];
+    for (const [x, z] of [[-0.14, 0.24], [0.14, 0.24], [-0.14, -0.24], [0.14, -0.24]]) {
+      const g = new THREE.Group(); g.position.set(x, 0.22, z);
+      npcBox(0.11, 0.22, 0.12, dark, 0, -0.11, 0, g);
+      root.add(g); legs.push(g);
+    }
+    npcBox(0.42, 0.34, 0.7, fur, 0, 0.37, 0, root);
+    npcBox(0.46, 0.12, 0.14, mint, 0, 0.48, 0.32, root);
+    npcBox(0.1, 0.22, 0.05, mint, 0.12, 0.36, 0.41, root);
+    npcBox(0.42, 0.34, 0.32, fur, 0, 0.64, 0.46, root);
+    npcBox(0.4, 0.06, 0.03, pale, 0, 0.75, 0.63, root);
+    npcBox(0.4, 0.11, 0.04, dark, 0, 0.66, 0.63, root);
+    for (const s of [-1, 1]) {
+      npcBox(0.06, 0.06, 0.02, pale, s * 0.1, 0.66, 0.66, root);
+      npcBox(0.03, 0.04, 0.02, npcMat(0x111111), s * 0.1, 0.66, 0.675, root);
+      npcBox(0.12, 0.13, 0.07, fur, s * 0.15, 0.86, 0.44, root);
+      npcBox(0.06, 0.07, 0.02, dark, s * 0.15, 0.85, 0.485, root);
+    }
+    npcBox(0.17, 0.11, 0.14, pale, 0, 0.55, 0.67, root);
+    npcBox(0.07, 0.05, 0.04, npcMat(0x111111), 0, 0.59, 0.755, root);
+    const tail = new THREE.Group();
+    tail.position.set(0, 0.45, -0.34);
+    for (let i = 0; i < 5; i++) npcBox(0.19, 0.19, 0.13, i % 2 ? dark : fur, 0, 0.03 + i * 0.05, -0.06 - i * 0.12, tail);
+    root.add(tail);
+    Object.assign(parts, { legs, tail });
+    return { root, parts, height: 0.95, width: 0.7 };
+  }
+
   // Four-legged animals: polar bear cub and reindeer
   const reindeer = kind === 'reindeer';
   const fur = npcMat(reindeer ? 0x7a5634 : 0xf2f2ec);
@@ -326,6 +357,7 @@ class NPC {
     const P = this.parts;
     if (P.legL) { P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8; }
     if (P.legs) P.legs.forEach((g, i) => { g.rotation.x = (i % 3 === 0 ? sw : -sw) * 0.7; });
+    if (P.tail) P.tail.rotation.y = Math.sin(this.t * 3) * 0.35; // swish
     let bob = 0;
     if (this.kind === 'puffin' && moving) bob = Math.abs(Math.sin(this.walk * 1.5)) * 0.12;
     if (this.kind === 'snowman') bob = Math.sin(this.t * 1.5) * 0.02;

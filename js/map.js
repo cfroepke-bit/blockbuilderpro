@@ -136,12 +136,12 @@ const MapView = {
     g.fillText('N', W / 2, 9);
   },
 
-  // Whole-realm map with labels for every landmark.
+  // Whole-realm map with labels for every landmark. player is null when looking at a realm you're not in.
   drawFull(cv, realm, inst, player, view, wp) {
     const g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (!view) {
       // First look: fit every landmark, Buddy and the arrival point
-      const pts = [...(inst.landmarks || []), { x: player.pos.x, z: player.pos.z }, { x: inst.arrival.x, z: inst.arrival.z }];
+      const pts = [...(inst.landmarks || []), ...(player ? [{ x: player.pos.x, z: player.pos.z }] : []), { x: inst.arrival.x, z: inst.arrival.z }];
       let x0 = Math.min(...pts.map(p => p.x)) - 40, x1 = Math.max(...pts.map(p => p.x)) + 40;
       let z0 = Math.min(...pts.map(p => p.z)) - 40, z1 = Math.max(...pts.map(p => p.z)) + 40;
       if (x1 - x0 < 160) { const c = (x0 + x1) / 2; x0 = c - 80; x1 = c + 80; }
@@ -158,8 +158,8 @@ const MapView = {
     const lms = inst.landmarks || [];
     for (const lm of lms) this.emoji(g, lm.icon, toX(lm.x), toY(lm.z), 22);
     g.font = 'bold 13px "Segoe UI", sans-serif';
-    const pbx = toX(player.pos.x), pby = toY(player.pos.z);
-    const placed = [{ x: pbx - 48, y: pby - 32, w: 96, h: 18 }]; // keep room for "You are here"
+    const bx = player ? toX(player.pos.x) : 0, by = player ? toY(player.pos.z) : 0;
+    const placed = player ? [{ x: bx - 48, y: by - 32, w: 96, h: 18 }] : []; // keep room for "You are here"
     const hits = r => placed.some(p => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
     const offsets = [14, -32, 36, -54, 58, -76, 80, -98];
     for (const lm of lms) {
@@ -181,17 +181,20 @@ const MapView = {
       g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillText(lm.name, rect.x + rect.w / 2, rect.y + 2);
     }
-    const bx = toX(player.pos.x), by = toY(player.pos.z);
-    this.heading(g, bx, by, player.yaw, 18);
-    this.star(g, bx, by, 13);
-    g.font = 'bold 13px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
-    g.fillStyle = '#ffd75e'; g.fillText('You are here', bx, by - 15);
+    if (player) {
+      this.heading(g, bx, by, player.yaw, 18);
+      this.star(g, bx, by, 13);
+      g.font = 'bold 13px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillStyle = '#ffd75e'; g.fillText('You are here', bx, by - 15);
+    }
     g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'left'; g.textBaseline = 'top';
     g.fillText('N ↑', 10, 8);
     if (wp) {
       const wx = toX(wp.x + 0.5), wy = toY(wp.z + 0.5);
-      g.strokeStyle = 'rgba(255,215,94,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2;
-      g.beginPath(); g.moveTo(bx, by); g.lineTo(wx, wy); g.stroke(); g.setLineDash([]);
+      if (player) {
+        g.strokeStyle = 'rgba(255,215,94,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2;
+        g.beginPath(); g.moveTo(bx, by); g.lineTo(wx, wy); g.stroke(); g.setLineDash([]);
+      }
       this.emoji(g, '📍', wx, wy - 10, 26);
     }
     // Scale bar
