@@ -407,6 +407,7 @@ function init() {
   G.buddy.root.visible = false;
   G.scene.add(G.buddy.root);
   G.skater = buildSkater(G.scene);
+  Hand.init();
 
   bindUI();
   bindInput();
@@ -1225,7 +1226,7 @@ function collapsePortal(x, y, z) {
 
 // Every block the player changes goes through here, so friends in the same world see it too
 function changeBlock(x, y, z, id) {
-  if (G.world.setBlock(x, y, z, id)) Net.blockChanged(x, y, z, id);
+  if (G.world.setBlock(x, y, z, id)) { Net.blockChanged(x, y, z, id); Hand.swing(); }
 }
 
 function breakBlock(hit) {
@@ -1532,11 +1533,12 @@ function frame(now) {
         if (G.state === 'playing' && now - G.lastSave > 60000) saveWorld(true);
       }
     }
-    if (!G.world) { G.renderer.render(G.scene, cam); return; }
+    if (!G.world) { Hand.root.visible = false; G.renderer.render(G.scene, cam); return; }
     const W2 = G.world;
 
     const eye = p.eye();
     updateCamera(eye, dt);
+    Hand.update(dt);
 
     G.sky.update(eye, G.time, dt, realmSky);
     const U = G.U;
@@ -1590,6 +1592,7 @@ function frame(now) {
     }
   }
   G.renderer.render(G.scene, cam);
+  Hand.render(); // your arm, drawn on top
 }
 
 window.addEventListener('load', () => {

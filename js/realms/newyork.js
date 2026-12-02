@@ -37,6 +37,80 @@ function nyTower(bp, x0, z0, x1, z1, y0, y1, wall, opts = {}) {
   for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (x === x0 || x === x1 || z === z0 || z === z1) bp.set(x, y1 + 2, z, B.string_lights);
 }
 
+// ---------- Inside the generated buildings ----------
+// Every floor gets furniture (an apartment, an office or a holiday party), a ceiling lamp, and stairs up to the
+// next floor. Positions are measured inside the building: u and v run from 2 to 27, and rel is the height above the street.
+// Kept clear: the stairwell (u 19-23, v 3-8), the little tree in one corner, the lobby tree and the doorways in the middle of each wall.
+
+const NY_ROOMS = ['apartment', 'apartment', 'office', 'party'];
+const NY_RUGS = [B.wool_red, B.wool_blue, B.wool_purple, B.wool_lime, B.wool_orange];
+
+function nyFurnish(bp, bx, bz, P, gx, gz, seed, here) {
+  const u0 = bx + NY_ST, v0 = bz + NY_ST;
+  // Only floors with a full 4 blocks of room (the top one can be shorter when the height isn't a multiple of 5)
+  for (let rel = 0, f = 0; rel + 5 <= P.h; rel += 5, f++) {
+    const put = (u, r, v, id) => bp.set(u0 + u, NY_G + rel + r, v0 + v, id);
+    const box = (ua, va, ub, vb, ra, rb, id) => {
+      for (let r = ra; r <= rb; r++) for (let v = va; v <= vb; v++) for (let u = ua; u <= ub; u++) put(u, r, v, id);
+    };
+    // Stairs up to the next full floor, switching sides each floor so they zigzag (never through the roof)
+    if (rel + 10 <= P.h) {
+      const up = f % 2 === 0, su = up ? 20 : 22;
+      for (let k = 0; k < 4; k++) box(su, up ? 4 + k : 7 - k, su + 1, up ? 4 + k : 7 - k, 1, 1 + k, B.oak_planks);
+      box(su, 4, su + 1, 7, 5, 5, 0); // the opening in the floor above
+      // A railing on the floor above, along the open side and the far end
+      box(up ? 19 : 24, 4, up ? 19 : 24, 7, 6, 6, B.iron_post);
+      box(su, up ? 3 : 8, su + 1, up ? 3 : 8, 6, 6, B.iron_post);
+    }
+    put(14, 4, 14, B.lamp); // one light per floor, so you can see inside
+    const h = hash3(gx, rel, gz, seed + 61);
+    if (rel === 0) {
+      // Lobby: a front desk, benches and plants, leaving the doorways and the way to the stairs open
+      box(23, 21, 26, 21, 1, 1, B.marble); box(26, 22, 26, 24, 1, 1, B.marble);
+      put(24, 2, 21, B.window_dark); put(25, 1, 23, B.wool_black);
+      for (const v of [18, 22]) box(3, v, 5, v, 1, 1, B.spruce_planks);
+      for (const [u, v] of [[11, 2], [17, 2], [2, 11], [2, 17], [11, 27], [17, 27]]) { put(u, 1, v, B.oak_log); put(u, 2, v, B.festive_leaves); }
+      box(10, 10, 18, 18, 0, 0, B.red_carpet);
+      continue;
+    }
+    const kind = NY_ROOMS[Math.floor(h * NY_ROOMS.length)];
+    if (kind === 'apartment') {
+      // Living room: rug, sofa, coffee table and TV
+      box(5, 12, 11, 17, 0, 0, NY_RUGS[Math.floor(h * 97) % NY_RUGS.length]);
+      box(6, 18, 10, 18, 1, 1, B.wool_red); box(6, 19, 10, 19, 1, 2, B.wool_red);
+      box(7, 15, 9, 15, 1, 1, B.spruce_planks);
+      box(7, 10, 9, 10, 1, 1, B.steel); box(7, 10, 9, 10, 2, 2, B.window_dark);
+      box(2, 10, 2, 14, 1, 3, B.bookshelf);
+      // Kitchen and dining table
+      box(12, 26, 18, 26, 1, 1, B.marble); put(15, 1, 26, B.iron_block); box(19, 26, 19, 26, 1, 2, B.steel);
+      box(14, 20, 16, 21, 1, 1, B.oak_planks);
+      for (const [u, v] of [[13, 20], [13, 21], [17, 20], [17, 21]]) put(u, 1, v, B.spruce_planks);
+      // Bedrooms: real beds you can sleep in, with a nightstand
+      for (const v of [12, 17]) { box(25, v, 26, v + 1, 1, 1, B.bed); put(26, 1, v + 2, B.oak_planks); }
+      box(2, 20, 7, 20, 4, 4, B.string_lights);
+    } else if (kind === 'office') {
+      // Rows of desks, each with a screen and a chair
+      for (const v of [11, 15, 19, 23]) for (const u of [3, 7, 11]) {
+        box(u, v, u + 1, v, 1, 1, B.oak_planks); put(u, 2, v, B.window_dark); put(u, 1, v + 1, B.wool_black);
+      }
+      // A meeting table, filing shelves, a water cooler and plants
+      box(17, 13, 19, 17, 1, 1, B.spruce_planks);
+      for (let v = 13; v <= 17; v += 2) { put(16, 1, v, B.wool_black); put(20, 1, v, B.wool_black); }
+      box(26, 11, 26, 18, 1, 2, B.bookshelf);
+      put(14, 1, 26, B.iron_block); put(14, 2, 26, B.glass);
+      for (const [u, v] of [[2, 9], [24, 26], [26, 21]]) { put(u, 1, v, B.oak_log); put(u, 2, v, B.festive_leaves); }
+    } else {
+      // A holiday party: long tables of cookies, piles of presents and a bigger tree
+      for (const v of [11, 16]) { box(4, v, 14, v, 1, 1, B.oak_planks); for (let u = 4; u <= 14; u += 3) put(u, 2, v, B.cookie); }
+      box(4, 21, 14, 23, 0, 0, B.red_carpet);
+      Build.miniTree(bp, u0 + 18, NY_G + rel + 1, v0 + 20, true, seed);
+      for (const [u, v, id] of [[21, 20, B.gift_red], [18, 23, B.gift_green], [21, 22, B.gift_blue], [15, 20, B.gift_red]]) put(u, 1, v, id);
+      box(2, 11, 2, 18, 4, 4, B.string_lights); box(27, 11, 27, 18, 4, 4, B.string_lights);
+      put(10, 3, 2, B.wreath); put(18, 3, 27, B.wreath);
+    }
+  }
+}
+
 class NewYorkGen extends RealmGen {
   constructor(seed) { super(seed, 0x33cc99); this.lots = new Map(); }
 
@@ -139,7 +213,8 @@ class NewYorkGen extends RealmGen {
             for (const [dx, dz, id] of [[3, 0, B.gift_red], [0, 3, B.gift_green], [3, 2, B.gift_blue]]) bp.set(tx + dx, NY_G + 1, tz + dz, id);
             bp.set(tx + 2, NY_G + 5, tz + 2, B.lamp); // one light in the ceiling, so the tree can be seen
           }
-          if (here(bx + NY_ST + 14.5, bz + NY_ST + 14.5, 13)) for (let rel = 5; rel < P.h; rel += 5) {
+          if (here(bx + NY_ST + 14.5, bz + NY_ST + 14.5, 14)) nyFurnish(bp, bx, bz, P, gx, gz, seed, here);
+          if (here(bx + NY_ST + 14.5, bz + NY_ST + 14.5, 13)) for (let rel = 5; rel + 5 <= P.h; rel += 5) { // a full floor, so the tree stays under the roof
             const corner = Math.floor(hash3(gx, rel, gz, seed + 7) * 4);
             const fx = bx + NY_ST + (corner & 1 ? 26 : 3), fz = bz + NY_ST + (corner & 2 ? 26 : 3);
             if (here(fx, fz, 1)) Build.miniTree(bp, fx, NY_G + rel + 1, fz, false, seed);

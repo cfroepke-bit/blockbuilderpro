@@ -5,7 +5,7 @@
 // The host checks each change, then sends every change (its own too) to everyone in one order, so all
 // worlds end up the same. Everything that arrives is checked before use, whoever sent it.
 
-const NET_VERSION = 2; // must match VERSION in server/server.js
+const NET_VERSION = 3; // must match VERSION in server/server.js
 const NET_CONNECT_SECONDS = 90; // a sleeping free server can take about a minute to wake up
 const NET_RETRY_SECONDS = 3;    // it can also refuse connections while it wakes up, so keep trying
 const NET_WORLD_SECONDS = 30;

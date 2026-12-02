@@ -35,7 +35,7 @@ Open `index.html` in Chrome, Edge or Firefox. You don't need a server or an inst
 
 ## The realms
 
-- **Christmas in New York:** every building has decorated windows, lights along the roof, a wreath over the doors, a tree with presents in the lobby and a little tree on every floor. Lights hang across the streets, and the lampposts are candy-striped.
+- **Christmas in New York:** every building has decorated windows, lights along the roof, a wreath over the doors, a tree with presents in the lobby and a little tree on every floor. Stairs connect the floors, and each floor is furnished as an apartment (with beds you can sleep in), an office or a holiday party. Lights hang across the streets, and the lampposts are candy-striped.
 - **The North Pole** (where you start) has Santa's Workshop, with its toy assembly lines, the Etch A Sketch department, the jack-in-the-box testing station and Santa's office. Around it are the elf village, Papa Elf's cabin (with Buddy's too-long bed), the reindeer stables and Santa's sleigh, and a frozen pond with Leon the Snowman, Mr. Narwhal and the baby puffins.
 - **The Journey** follows the seven levels of the Candy Cane Forest, then the Sea of Swirly Twirly Gumdrops (hop across the gumdrops), then the Lincoln Tunnel, which ends at a portal to New York.
 - **New York City** has Central Park (bare winter trees, a frozen pond, the rangers and the crashed sleigh) and a Rockefeller Center-style ice rink with a golden statue and a giant tree. It also has Gimbels with Santaland and Buddy's paper snowflakes, the World's Best Cup of Coffee diner, the Empire State Building with Greenway Press and the mailroom, and the Hobbs family brownstone. The city streets go on forever, with generated buildings, water towers and yellow cabs.
@@ -117,6 +117,7 @@ Then open the game in two browser windows. Change the address back before publis
 | `js/quests.js` | Quest list, progress and rewards |
 | `js/adventure.js` | Journey activities, wobbly gumdrops, fireflies and Pepper as a pet |
 | `js/winterfun.js` | Reindeer race, snowman building and ice fishing |
+| `js/hand.js` | Your arm and held block in first person |
 | `js/tricks.js` | Skating tricks, combos and the skater model |
 | `js/taxi.js` | New York's taxis and safe landings |
 | `js/sound.js` | Sound effects, ambience and generated music |
