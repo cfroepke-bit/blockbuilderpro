@@ -119,6 +119,19 @@ function buildHobbsApartment(bp, seed) {
   for (const [x, z] of [[-9, 33], [-7, 34], [-5, 33], [-9, 36], [-8, 35], [-4, 36]]) bp.set(x, TOP, z, B.paper_snowflake);
   for (let x = -10; x <= -4; x++) bp.set(x, TOP, 32, B.xmas_lights);
   bp.set(-10, Y1, 37, B.gift_red); bp.set(-10, Y1, 36, B.oak_planks); bp.set(-10, Y1 + 1, 36, B.lamp);
+
+  // --- Decorated for Christmas all through the apartment ---
+  // Lights above every window, wherever the wall inside is free
+  for (let x = -28; x <= -4; x++) for (const z of [12, 37]) if (bp.get(x, FY + 5, z) === 0) bp.set(x, FY + 5, z, B.string_lights);
+  for (let z = 12; z <= 37; z++) for (const x of [-28, -4]) if (bp.get(x, FY + 5, z) === 0) bp.set(x, FY + 5, z, B.string_lights);
+  // Little trees in the bedrooms, the study and the kitchen
+  Build.miniTree(bp, -26, Y1, 34, false, seed); // in the corner, clear of Michael
+  Build.miniTree(bp, -8, Y1, 35, false, seed);
+  Build.miniTree(bp, -26, Y1, 14, false, seed);
+  Build.miniTree(bp, -6, Y1, 20, false, seed);
+  // Wreaths on the bedroom walls and in the dining room, and lights over the doorways
+  for (const [x, y, z] of [[-24, Y1 + 2, 32], [-15, Y1 + 2, 32], [-7, Y1 + 3, 32], [-11, Y1 + 2, 23], [-13, Y1 + 2, 16]]) bp.set(x, y, z, B.wreath);
+  for (const [x0, x1, z] of [[-20, -18, 27], [-9, -7, 27], [-18, -14, 19]]) bp.fill(x0, Y1 + 3, z, x1, Y1 + 3, z, B.string_lights);
 }
 
 // ---------- The Greenway Press mailroom ----------
@@ -159,6 +172,11 @@ function buildMailroom(bp) {
   bp.fill(27, Y1, 19, 30, Y1, 19, B.spruce_planks); bp.set(28, Y1 + 1, 19, B.lamp);
   // Way out, back up to the Empire State Building lobby
   bp.set(16, Y1, 22, B.door); bp.set(16, Y1 + 1, 22, B.door_top);
+
+  // Decorations, even down here: lights along the walls, a little tree and a wreath over the door
+  for (let x = 1; x <= 31; x++) { bp.set(x, CEIL - 1, 1, B.string_lights); bp.set(x, CEIL - 1, 21, B.string_lights); }
+  Build.miniTree(bp, 2, Y1, 9, false, 0);
+  bp.set(16, Y1 + 3, 21, B.wreath);
 }
 
 REALMS.hobbs = {

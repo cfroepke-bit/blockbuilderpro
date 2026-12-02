@@ -220,6 +220,34 @@ Object.assign(Paint, {
     for (let y = 0; y < 8; y++) t.set(4, y, [96, 58, 46]);
     for (let y = 8; y < 16; y++) t.set(12, y, [96, 58, 46]);
   },
+  // Lit windows decorated for Christmas: a wreath, a little tree, or candles on the sill
+  windowWreath(t) {
+    Paint.windowLit(t);
+    for (let y = 2; y < 14; y++) for (let x = 2; x < 14; x++) {
+      const r = Math.hypot(x - 7.5, y - 7.5);
+      if (r > 2.6 && r < 5.4) t.set(x, y, tint([40, 120, 52], 0.75 + t.r() * 0.45));
+    }
+    for (const a of [0.4, 1.6, 2.7, 3.9, 5.1]) t.set(Math.round(7.5 + Math.cos(a) * 4), Math.round(7.5 + Math.sin(a) * 4), [222, 36, 46]);
+    for (const [x, y] of [[6, 11], [7, 11], [8, 11], [9, 11], [5, 12], [10, 12], [7, 12], [8, 12]]) t.set(x, y, [214, 30, 40]);
+  },
+  windowTree(t) {
+    Paint.windowLit(t);
+    const lights = [[255, 70, 70], [80, 150, 255], [255, 230, 90], [90, 230, 110]];
+    for (let y = 4; y <= 12; y++) {
+      const half = Math.floor((y - 3) * 0.55);
+      for (let x = 7 - half; x <= 8 + half; x++) t.set(x, y, (x + y) % 4 === 0 ? lights[(x + y * 3) % 4] : tint([34, 110, 48], 0.8 + t.r() * 0.35));
+    }
+    t.set(7, 13, [96, 62, 34]); t.set(8, 13, [96, 62, 34]);
+    for (const [x, y] of [[7, 2], [8, 2], [7, 3], [8, 3], [6, 3], [9, 3]]) t.set(x, y, [255, 214, 60]);
+  },
+  windowCandles(t) {
+    Paint.windowLit(t);
+    for (let x = 2; x < 14; x++) t.set(x, 12, [150, 40, 44]);
+    for (const x of [4, 7, 11]) {
+      for (let y = 8; y < 12; y++) t.set(x, y, [246, 240, 226]);
+      t.set(x, 7, [255, 190, 60]); t.set(x, 6, [255, 246, 190]);
+    }
+  },
   windowLit(t) {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       const frame = x < 2 || y < 2 || x > 13 || y > 13 || x === 7 || x === 8 || y === 7;
@@ -481,6 +509,9 @@ TEXTURES.push(
   ['brownstone', Paint.brownstone],
   ['window_lit', Paint.windowLit],
   ['window_dark', Paint.windowDark],
+  ['window_wreath', Paint.windowWreath],
+  ['window_tree', Paint.windowTree],
+  ['window_candles', Paint.windowCandles],
   ['limestone', Paint.limestone],
   ['steel', Paint.steel],
   ['taxi_yellow', Paint.taxiYellow],

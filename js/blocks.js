@@ -171,6 +171,14 @@ defBlock(128, 'parquet', 'Parquet Floor', NY);
 defBlock(129, 'wallpaper', 'Apartment Wallpaper', NY);
 defBlock(130, 'kitchen_tile', 'Kitchen Tile', NY);
 
+// ---- Christmas in New York ----
+defBlock(131, 'window_wreath', 'Window with a Wreath', { cat: 'nyc', glow: true });
+defBlock(132, 'window_tree', 'Window with a Tree', { cat: 'nyc', glow: true });
+defBlock(133, 'window_candles', 'Window with Candles', { cat: 'nyc', glow: true });
+// Glows without lighting up the blocks around it, so thousands of them don't slow the city down
+defBlock(134, 'string_lights', 'Glowing String Lights', { cat: 'xmas', tex: 'xmas_lights', render: 'cutout', glow: true, solid: false, blocksSky: false });
+defBlock(135, 'tree_topper', 'Glowing Tree Topper', { cat: 'xmas', tex: 'star', glow: true });
+
 // Which frame block opens a portal to which realm
 const SLIPPERY = { [B.ice]: true, [B.blue_ice]: true, [B.rink_ice]: true }; // blocks you skate on
 const FRAME_REALM = { [B.peppermint]: 'northpole', [B.candy_cane_block]: 'journey', [B.taxi_yellow]: 'newyork' };

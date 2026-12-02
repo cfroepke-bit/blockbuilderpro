@@ -100,6 +100,19 @@ const Build = {
     bp.set(x, y + h + 1, z, decorated ? B.star : B.spruce_leaves);
   },
 
+  // A small decorated tree, 4 blocks tall (it fits on any floor of a building). big = a wider bottom layer.
+  miniTree(bp, x, y, z, big, seed) {
+    bp.set(x, y, z, B.spruce_log);
+    const r = big ? 2 : 1;
+    for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dz * dz > r * r + 0.6) continue;
+      const edge = Math.max(Math.abs(dx), Math.abs(dz)) === r, h = hash3(x + dx, y, z + dz, seed);
+      bp.set(x + dx, y + 1, z + dz, edge && h < 0.22 ? B.ornament_red : edge && h < 0.38 ? B.ornament_gold : B.festive_leaves);
+    }
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) bp.set(x + dx, y + 2, z + dz, B.festive_leaves);
+    bp.set(x, y + 3, z, B.tree_topper); // glows, but isn't a light source, since there are hundreds of these
+  },
+
   lampPost(bp, x, y, z, h = 4) {
     for (let i = 0; i < h - 1; i++) bp.set(x, y + i, z, B.iron_post);
     bp.set(x, y + h - 1, z, B.lamp);

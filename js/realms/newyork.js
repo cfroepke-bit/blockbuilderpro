@@ -9,7 +9,14 @@ const NY_HAND_LOTS = new Set(['0,-2', '-1,-1', '1,-1', '1,0', '-1,0']);
 const NY_PARK = { x0: -150, x1: -41, z0: -150, z1: -41 };
 const nyInPark = (x, z) => x >= NY_PARK.x0 && x <= NY_PARK.x1 && z >= NY_PARK.z0 && z <= NY_PARK.z1;
 
-// Hollow building with window rows and a floor every 5 blocks. Roof at y1, parapet above.
+// A lit window. About a quarter of them are decorated for Christmas.
+function nyWindow(x, y, z, seed, lit) {
+  if (hash3(x, y, z, seed) >= lit) return B.window_dark;
+  const h = hash3(x, y, z, seed + 31);
+  return h < 0.11 ? B.window_wreath : h < 0.19 ? B.window_tree : h < 0.26 ? B.window_candles : B.window_lit;
+}
+
+// Hollow building with window rows and a floor every 5 blocks. Roof at y1, parapet above, lights along the parapet.
 function nyTower(bp, x0, z0, x1, z1, y0, y1, wall, opts = {}) {
   const lit = opts.lit === undefined ? 0.4 : opts.lit, seed = opts.seed || 7;
   for (let y = y0; y <= y1 + 1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
@@ -23,10 +30,11 @@ function nyTower(bp, x0, z0, x1, z1, y0, y1, wall, opts = {}) {
     else if (rel === 0) id = wall;
     else {
       const along = (x === x0 || x === x1) ? z - z0 : x - x0, row = rel % 5;
-      id = (!corner && row >= 2 && row <= 3 && along % 3 !== 0) ? (hash3(x, y, z, seed) < lit ? B.window_lit : B.window_dark) : wall;
+      id = (!corner && row >= 2 && row <= 3 && along % 3 !== 0) ? nyWindow(x, y, z, seed, lit) : wall;
     }
     bp.set(x, y, z, id);
   }
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (x === x0 || x === x1 || z === z0 || z === z1) bp.set(x, y1 + 2, z, B.string_lights);
 }
 
 class NewYorkGen extends RealmGen {
@@ -68,7 +76,7 @@ class NewYorkGen extends RealmGen {
 
       // Street lamps along the sidewalks (glow only, so the city stays fast)
       if ((mx === 1 && md(z, 20) === 15 && mz >= NY_ST) || (mz === 1 && md(x, 20) === 15 && mx >= NY_ST)) {
-        for (let y = NY_G + 1; y <= NY_G + 3; y++) d[at(lx, y, lz)] = B.iron_post;
+        for (let y = NY_G + 1; y <= NY_G + 3; y++) d[at(lx, y, lz)] = B.candy_cane_block;
         d[at(lx, NY_G + 4, lz)] = B.street_lamp;
       } else if (top === B.sidewalk && hash3(x, 5, z, seed) < 0.015) d[at(lx, NY_G + 1, lz)] = B.snow;
 
@@ -82,22 +90,24 @@ class NewYorkGen extends RealmGen {
       const per = u === 1 || u === 28 || v === 1 || v === 28;
       const corner = (u === 1 || u === 28) && (v === 1 || v === 28);
       const along = (u === 1 || u === 28) ? v : u;
-      for (let y = NY_G; y <= topY + 1; y++) {
+      for (let y = NY_G; y <= topY + 2; y++) {
         const rel = y - NY_G;
         let id = 0;
         if (y === topY + 1) id = per ? P.wall : 0;
+        else if (y === topY + 2) id = per ? B.string_lights : 0;
         else if (y === topY) id = B.concrete;
         else if (!per) id = rel % 5 === 0 ? B.concrete : 0;
         else if (rel === 0 || corner) id = P.wall;
         else if (rel <= 4) {
           if (along >= 13 && along <= 15 && rel <= 2) id = 0;
+          else if (along === 14 && rel === 3) id = B.window_wreath;
           else if (rel <= 3 && along % 6 >= 1 && along % 6 <= 4) id = B.glass;
           else if (rel === 4 && P.awning) id = B.awning;
           else id = P.wall;
         } else if (P.glassy) id = B.sky_glass;
         else {
           const row = rel % 5;
-          id = (row >= 2 && row <= 3 && along % 3 !== 0) ? (hash3(x, y, z, seed) < P.lit ? B.window_lit : B.window_dark) : P.wall;
+          id = (row >= 2 && row <= 3 && along % 3 !== 0) ? nyWindow(x, y, z, seed, P.lit) : P.wall;
         }
         d[at(lx, y, lz)] = id;
       }
@@ -115,10 +125,30 @@ class NewYorkGen extends RealmGen {
   features(chunk) {
     const bp = chunkBP(chunk), seed = this.seed;
     const x0 = chunk.cx * CH, z0 = chunk.cz * CH;
+    // Only build decorations that reach into this chunk (r = how far they spread from (x, z))
+    const here = (x, z, r) => x + r >= x0 && x - r < x0 + CH && z + r >= z0 && z - r < z0 + CH;
     for (let gz = Math.floor((z0 - 30) / NY_LOT); gz <= Math.floor((z0 + 46) / NY_LOT); gz++)
       for (let gx = Math.floor((x0 - 30) / NY_LOT); gx <= Math.floor((x0 + 46) / NY_LOT); gx++) {
         const P = this.lot(gx, gz), bx = gx * NY_LOT, bz = gz * NY_LOT;
         if (P.plaza && !P.hand) Build.pine(bp, bx + 25, NY_G + 1, bz + 25, 9, seed, true);
+        if (!P.hand && !P.plaza && !nyInPark(bx + 25, bz + 25)) {
+          // A tree with presents in the lobby, and a little tree on every floor above it
+          const tx = bx + NY_ST + 6, tz = bz + NY_ST + 6;
+          if (here(tx, tz, 3)) {
+            Build.miniTree(bp, tx, NY_G + 1, tz, true, seed);
+            for (const [dx, dz, id] of [[3, 0, B.gift_red], [0, 3, B.gift_green], [3, 2, B.gift_blue]]) bp.set(tx + dx, NY_G + 1, tz + dz, id);
+            bp.set(tx + 2, NY_G + 5, tz + 2, B.lamp); // one light in the ceiling, so the tree can be seen
+          }
+          if (here(bx + NY_ST + 14.5, bz + NY_ST + 14.5, 13)) for (let rel = 5; rel < P.h; rel += 5) {
+            const corner = Math.floor(hash3(gx, rel, gz, seed + 7) * 4);
+            const fx = bx + NY_ST + (corner & 1 ? 26 : 3), fz = bz + NY_ST + (corner & 2 ? 26 : 3);
+            if (here(fx, fz, 1)) Build.miniTree(bp, fx, NY_G + rel + 1, fz, false, seed);
+          }
+        }
+        // Strings of lights across the streets, between two ordinary buildings
+        const plain = (lx, lz) => { const Q = this.lot(lx, lz); return !Q.hand && !Q.plaza && !nyInPark(lx * NY_LOT + 20, lz * NY_LOT + 20); };
+        if (here(bx + 4.5, bz + NY_ST + 14, 6) && plain(gx, gz) && plain(gx - 1, gz)) for (let x = bx - 1; x <= bx + NY_ST; x++) bp.set(x, NY_G + 9 - (x > bx + 1 && x < bx + 8 ? 1 : 0), bz + NY_ST + 14, B.string_lights);
+        if (here(bx + NY_ST + 14, bz + 4.5, 6) && plain(gx, gz) && plain(gx, gz - 1)) for (let z = bz - 1; z <= bz + NY_ST; z++) bp.set(bx + NY_ST + 14, NY_G + 9 - (z > bz + 1 && z < bz + 8 ? 1 : 0), z, B.string_lights);
         // Parked yellow cabs
         const h1 = hash3(gx, 21, gz, seed), h2 = hash3(gx, 22, gz, seed);
         const az = bz + 12 + Math.floor(h2 * 14);
@@ -203,7 +233,9 @@ function buildNewYork(bp, seed) {
     if (x >= 20 && x <= 29) continue;
     for (let y = Y; y <= Y + 4; y++) bp.set(x, y, -70, B.iron_post);
     bp.fill(x + 1, Y + 3, -70, x + 1, Y + 4, -70, flagCols[fi++ % flagCols.length]);
+    bp.set(x, Y + 5, -70, B.string_lights);
   }
+  for (let x = 13; x <= 36; x++) if (x < 23 || x > 26) bp.set(x, Y + 1, -49, B.string_lights);
   Build.pine(bp, 31, Y, -45, 18, seed, true);
   for (let y = Y; y <= Y + 2; y++) bp.set(18, y, -42, B.iron_post);
 
@@ -221,6 +253,7 @@ function buildNewYork(bp, seed) {
   nyTower(bp, -29, -29, -2, -2, G, 60, B.limestone, { lit: 0.6, floor: B.red_carpet });
   bp.fill(-18, Y, -2, -13, Y + 2, -2, 0);
   bp.fill(-28, Y + 3, -1, -3, Y + 3, -1, B.awning);
+  bp.fill(-28, Y + 2, -1, -3, Y + 2, -1, B.string_lights);
   bp.fill(-26, G, -27, -5, G, -8, B.snow);
   bp.fill(-16, G, -22, -14, G, -3, B.red_carpet);
   // Santa's throne
@@ -260,6 +293,9 @@ function buildNewYork(bp, seed) {
   for (const x of [55, 57, 59, 61]) bp.set(x, Y, -7, B.iron_post);
   for (const z of [-7, -4]) { bp.set(65, Y, z, B.wool_red); bp.set(64, Y, z, B.oak_planks); }
   for (let x = 54; x <= 64; x += 5) bp.set(x, Y + 3, -6, B.lamp);
+  bp.fill(58, Y + 2, -1, 59, Y + 2, -1, B.wreath);
+  bp.fill(53, Y + 3, -2, 65, Y + 3, -2, B.string_lights);
+  Build.miniTree(bp, 54, Y, -3, false, seed);
   nyTower(bp, 68, -29, 78, -2, G, 55, B.brownstone, { lit: 0.45 });
   nyTower(bp, 51, -29, 66, -15, G, 60, B.dark_brick, { lit: 0.35 });
 
@@ -277,6 +313,9 @@ function buildNewYork(bp, seed) {
   bp.fill(64, Y, 37, 65, Y, 37, B.window_lit); bp.fill(62, Y + 1, 37, 67, Y + 1, 37, B.window_lit);
   bp.fill(63, Y + 2, 37, 66, Y + 2, 37, B.window_lit); bp.fill(64, Y + 3, 37, 65, Y + 3, 37, B.window_lit);
   for (let x = 55; x <= 75; x += 7) for (let z = 15; z <= 35; z += 7) { bp.set(x, G + 5, z, B.lamp); bp.set(x, G + 10, z, B.lamp); }
+  Build.miniTree(bp, 60, Y, 24, true, seed);
+  for (const [x, z, id] of [[63, 24, B.gift_red], [60, 27, B.gift_green], [57, 23, B.gift_blue], [62, 21, B.gift_red]]) bp.set(x, Y, z, id);
+  bp.fill(63, Y + 3, 11, 66, Y + 3, 11, B.string_lights);
   // Mailroom
   bp.walls(70, Y, 28, 77, Y + 3, 36, B.concrete);
   bp.fill(71, Y, 29, 76, Y + 3, 35, B.concrete);
@@ -306,6 +345,7 @@ function buildNewYork(bp, seed) {
   bp.fill(-17, Y, 11, -15, Y + 2, 11, B.oak_planks);
   bp.set(-16, Y, 11, B.door); bp.set(-16, Y + 1, 11, B.door_top);
   bp.fill(-18, Y + 3, 9, -14, Y + 3, 10, B.awning);
+  bp.fill(-18, Y + 4, 9, -14, Y + 4, 9, B.string_lights);
   bp.set(-18, Y, 10, B.iron_post); bp.set(-18, Y + 1, 10, B.lamp); bp.set(-14, Y, 10, B.iron_post); bp.set(-14, Y + 1, 10, B.lamp);
   bp.fill(-29, G, 28, -2, G, 38, B.snowy_grass);
   Build.pine(bp, -15, Y, 33, 8, seed, true);

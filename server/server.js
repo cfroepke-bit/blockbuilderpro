@@ -8,7 +8,7 @@ const http = require('http');
 const { randomInt } = require('crypto');
 const { WebSocketServer } = require('ws');
 
-const VERSION = 1;              // must match NET_VERSION in js/net.js
+const VERSION = 2;              // must match NET_VERSION in js/net.js
 const MAX_PLAYERS = 8;
 const MAX_ROOMS = 200;
 const MAX_CONNECTIONS = 1000;
